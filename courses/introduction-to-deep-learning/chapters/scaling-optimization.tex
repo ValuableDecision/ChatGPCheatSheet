@@ -6,6 +6,7 @@
 % Lecture 5, slides 7--34.
 \textbf{Gradient descent and minibatches.}
 For per-example losses \(L_i(\theta)\) and sampled batch \(B_k\),
+let \(k\) count optimizer updates (Section~\ref{sec:training-vocabulary}).
 \[
   g_k=\frac1{|B_k|}\sum_{i\in B_k}\nabla_\theta L_i(\theta_k),
   \qquad \boxed{\theta_{k+1}=\theta_k-\alpha_k g_k.}

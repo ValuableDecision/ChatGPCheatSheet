@@ -76,17 +76,39 @@ also called binary cross-entropy (BCE).
 \]
 Fit by iterative optimization using the gradient of \(\mathcal C\).
 
-% Exercise 3 solutions, dataloader.py and transforms.py, pp. 1--4.
-\textbf{Data pipeline.} A dataset returns a sample and its label. A loader
-collates samples into batches, optionally shuffles the training indices,
-and can drop the final incomplete batch. For dataset size \(n\) and batch
-size \(m\), the number of batches is
+\subsection{Training vocabulary}
+\label{sec:training-vocabulary}
+
+% Lecture 5, slides 7--34. Exercise 3 solutions, dataloader.py and
+% transforms.py, pp. 1--4.
+A dataset returns one sample and its label. A data loader groups samples
+into batches, can shuffle their order, and can drop the final incomplete
+batch.
+\begin{description}
+  \item[Batch (minibatch)] A group of examples processed together.
+    The batch size is the number of examples in the group.
+  \item[Training step] One optimizer update to the model parameters.
+    Typically, the model makes predictions for one batch, computes the
+    loss and its gradients, and then updates the weights.
+  \item[Epoch] One pass through the training data. An epoch usually
+    contains many batches and many optimizer updates.
+  \item[Learning rate] A setting that controls the size of an optimizer
+    update. In gradient descent, it multiplies the gradient.
+\end{description}
+
+With \(n\) training examples and batch size \(m\), the number of batches
+per epoch is
 \[
   \begin{cases}
     \lfloor n/m\rfloor & \text{drop the incomplete batch},\\
     \lceil n/m\rceil & \text{keep the incomplete batch}.
   \end{cases}
 \]
+For example, \(1{,}000\) examples and a batch size of \(100\) give
+\(10\) batches per epoch. With one optimizer update per batch,
+\(5\) epochs give \(50\) updates. With gradient accumulation, the
+optimizer can update once after processing several batches.
+
 For per-channel standardization, use \((x_c-\mu_c)/\sigma_c\) when
 \(\sigma_c>0\). Estimate channel statistics on the training split and
 reuse them for validation and test.

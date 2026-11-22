@@ -104,6 +104,13 @@ This estimate is unbiased
 for the mean gradient at a fixed iterate under independent batch
 sampling. For a summed objective, multiply by \(N\).
 Add the gradient of a separate regularizer once per update.
-Larger batches usually reduce gradient variance. One pass through the
-dataset is an epoch. Convergence depends on the objective and step
-schedule. For example, constant steps can retain noise around an optimum.
+Larger batches usually reduce gradient variance. Convergence depends
+on the objective and step schedule. Constant steps can retain noise
+around an optimum.
+
+% Optimization, slides 33--39 (training terminology and illustrative count).
+\textbf{Batch, step, and epoch.} A batch is a group of examples
+processed together. A training step is one update of the weights.
+An epoch is one pass through the training data. For example, with
+\(1{,}000\) examples and a batch size of \(100\), one epoch has \(10\)
+batches and gives \(10\) steps when the optimizer updates after each batch.
