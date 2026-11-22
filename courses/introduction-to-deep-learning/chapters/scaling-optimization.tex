@@ -1,0 +1,87 @@
+% Lecture 5: Scaling Optimization.
+% Slides: https://drive.google.com/file/d/1fr1mJypwR9--F0zPRla4KdHjchVCz9Ky/view
+% Exercise 5 (solutions): https://drive.google.com/file/d/1-E_i6n1Wh0FqlbDL_6Js-RTJQeSIBJks/view
+\section{Lecture 5: Scaling optimization}
+
+% Lecture 5, slides 7--34.
+\textbf{Gradient descent and minibatches.}
+For per-example losses \(L_i(\theta)\) and sampled batch \(B_k\),
+\[
+  g_k=\frac1{|B_k|}\sum_{i\in B_k}\nabla_\theta L_i(\theta_k),
+  \qquad \boxed{\theta_{k+1}=\theta_k-\alpha_k g_k.}
+\]
+Full-batch gradient descent uses all training examples each step.
+SGD uses a single sample or a minibatch. With uniform sampling,
+the minibatch gradient estimates the full gradient without bias.
+Under independent sampling, averaging \(m\) gradients with finite
+variance reduces the standard deviation by a factor \(1/\sqrt m\).
+Too large a step may oscillate or diverge. Too small a step may
+converge slowly. Convex objectives have no spurious local minima,
+while neural-network objectives are typically nonconvex.
+The Robbins--Monro step-size conditions are
+\(\sum_k\alpha_k=\infty\) and \(\sum_k\alpha_k^2<\infty\) for
+\(\alpha_k>0\), as with \(\alpha_k=a/k\) for \(k\ge 1\).
+Convergence also depends on the objective and noise assumptions.
+
+\textbf{Gradient accumulation.} Split a batch into microbatches
+and keep parameters fixed while accumulating their gradients.
+If each microbatch reports a mean gradient, weight it by its fraction
+of the full batch size. Update once after completing the accumulation.
+This reduces activation memory and matches a step on the unsplit
+batch when examples are processed independently.
+
+% Lecture 5, slides 35--50. Exercise 5 solutions, optimizer.py, p. 2.
+\subsection{First-order optimizers}
+
+Let \(\alpha>0\) be the step size, let \(\epsilon>0\) stabilize the
+denominator, and let moving-average rates
+\(\beta,\beta_1,\beta_2\) lie in \([0,1)\). Initialize optimizer state to
+zero. Products, square roots, and divisions in adaptive updates
+are elementwise.
+
+\textbf{Momentum.} \(v_{k+1}=\beta v_k-\alpha g_k\),
+\(\theta_{k+1}=\theta_k+v_{k+1}\). The velocity adds past steps,
+accelerating persistent directions and damping zigzagging.
+Nesterov evaluates the gradient at the look-ahead position
+\(\theta_k+\beta v_k\) before computing the new velocity.
+
+\textbf{RMSProp.} \(s_{k+1}=\beta s_k+(1-\beta)g_k^{\odot 2}\).
+Subtract \(\alpha g_k/(\sqrt{s_{k+1}}+\epsilon)\) from \(\theta_k\).
+The running mean of squared gradients scales each coordinate's step.
+
+\textbf{Adam.} Combine an exponentially weighted mean \(m\) and
+mean square \(s\). From zero initial states, correct the early bias
+in both.
+\[
+  \begin{aligned}
+    m_{k+1}&=\beta_1m_k+(1-\beta_1)g_k,
+      &\hat m_{k+1}&=m_{k+1}/(1-\beta_1^{k+1}),\\
+    s_{k+1}&=\beta_2 s_k+(1-\beta_2)g_k^{\odot2},
+      &\hat s_{k+1}&=s_{k+1}/(1-\beta_2^{k+1}),\\
+    \theta_{k+1}&=\theta_k-\alpha
+       \frac{\hat m_{k+1}}{\sqrt{\hat s_{k+1}}+\epsilon}.
+  \end{aligned}
+\]
+\textbf{AdamW} computes the moments from the data-loss gradient and
+decouples weight decay from adaptive scaling. With decay coefficient
+\(\lambda\ge0\), the update multiplies the old weights by
+\(1-\alpha\lambda\) and subtracts the Adam step.
+
+% Lecture 5, slides 55--67.
+\subsection{Curvature-based optimization}
+For the scalar objective \(L\), the Hessian \(H=\nabla^2 L\) models
+local curvature. Newton's method solves
+\(H_kp_k=-\nabla L(\theta_k)\), then sets
+\(\theta_{k+1}=\theta_k+p_k\). The local quadratic has a unique
+minimum if \(H_k\) is positive definite. A dense Hessian requires
+quadratic storage in the parameter count. BFGS approximates
+inverse curvature using iterates and gradients. L-BFGS stores
+only a recent history of such differences.
+
+For nonlinear least squares \(L(\theta)=\frac12\|r(\theta)\|_2^2\),
+with residual Jacobian \(J\), Gauss--Newton uses
+\(H\approx J^\top J\), dropping the residual-weighted second
+derivatives. Solve \(J^\top Jp=-J^\top r\). Levenberg damping adds
+\(\lambda I\) to the left-hand matrix. The diagonal-scaled
+Levenberg--Marquardt form adds
+\(\lambda\operatorname{diag}(J^\top J)\).

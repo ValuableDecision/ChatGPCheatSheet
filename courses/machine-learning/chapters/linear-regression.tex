@@ -1,0 +1,83 @@
+% TUM IN2064, Lecture 4: Linear Regression, WS 2026/27.
+% Slides: https://drive.google.com/file/d/1FzrXG8F1xpYExdkfl_KNZExD7V0U6WPb/view
+% Exercise 4 solutions: https://drive.google.com/file/d/1L7kTdduze2E4fy8kTprb6LWWuEFBgnKA/view
+\section{Linear Regression}
+
+% Linear Regression, slides 5--16. Exercise 4 solutions, problems 2 and 4.
+\textbf{Least squares.} Use a feature map \(\boldsymbol\phi(\mathbf x)\)
+with first component \(1\) to absorb the intercept \(w_0\). With one
+row \(\boldsymbol\phi(\mathbf x_i)^\top\) per sample in the design matrix
+\(\boldsymbol\Phi\), set \(f_{\mathbf w}(\mathbf x)
+=\mathbf w^\top\boldsymbol\phi(\mathbf x)\). Basis functions can make the
+model nonlinear in \(\mathbf x\) while keeping it linear in the weights.
+\[
+  E_{\mathrm{LS}}(\mathbf w)=
+  \tfrac12\|\boldsymbol\Phi\mathbf w-\mathbf y\|_2^2,
+  \qquad
+  \boxed{\boldsymbol\Phi^\top\boldsymbol\Phi\,\mathbf w
+          =\boldsymbol\Phi^\top\mathbf y.}
+\]
+If \(\boldsymbol\Phi\) has full column rank, the minimizer is unique.
+In general \(\boldsymbol\Phi^\dagger\mathbf y\) gives the
+minimum-norm minimizer. In weighted least squares, a positive weight
+\(t_i\) rescales row \(i\) and its target by \(\sqrt{t_i}\).
+With independent Gaussian noise, \(t_i\) is observation \(i\)'s
+precision. Integer weights also reproduce the loss from repeating
+an observation that many times.
+An invertible linear change of features preserves the unregularized
+hypothesis class. A penalty on weights can depend on the chosen coordinates.
+
+% Linear Regression, slides 17--25. Exercise 4 solutions, problems 1, 5, 6, 8--9.
+\textbf{Ridge and model selection.} Add \(\tfrac{\lambda}{2}
+\|\mathbf w\|_2^2\) to the least-squares objective. For \(\lambda>0\),
+\[
+  \boxed{\mathbf w_{\mathrm{ridge}}
+  =(\boldsymbol\Phi^\top\boldsymbol\Phi+\lambda\mathbf I)^{-1}
+    \boldsymbol\Phi^\top\mathbf y.}
+\]
+The lecture penalizes the intercept as part of \(\mathbf w\).
+Ridge remains uniquely solvable with more features than examples.
+When the sample dimension is smaller, the system can instead be solved
+in sample space using \(\mathbf w=\boldsymbol\Phi^\top\mathbf a\) and
+\((\boldsymbol\Phi\boldsymbol\Phi^\top+\lambda\mathbf I)\mathbf a=\mathbf y\).
+Increasing model capacity typically reduces approximation bias and
+can increase sensitivity to training data (variance).
+Increasing \(\lambda\) shrinks the weights, typically increasing bias
+and reducing variance. For nested polynomial bases, the best
+unregularized training loss cannot increase with degree.
+Choose degree and \(\lambda\) on validation data or via cross-validation,
+then evaluate the selected model on untouched test data.
+
+% Linear Regression, slides 29--34.
+\textbf{Gaussian noise and maximum likelihood.}
+Assume \(y_i=\mathbf w^\top\boldsymbol\phi(\mathbf x_i)+\epsilon_i\)
+with independent \(\epsilon_i\sim\mathcal N(0,\beta^{-1})\), where
+\(\beta\) is precision. The negative log likelihood is
+\[
+  -\log p(\mathbf y\mid\boldsymbol\Phi,\mathbf w,\beta)
+  =\tfrac{\beta}{2}\|\boldsymbol\Phi\mathbf w-\mathbf y\|^2
+    -\tfrac N2\log\beta+\tfrac N2\log(2\pi).
+\]
+The maximum-likelihood weights minimize least squares, and
+\(\widehat\beta_{\mathrm{ML}}^{-1}
+=\|\boldsymbol\Phi\mathbf w_{\mathrm{ML}}-\mathbf y\|^2/N\).
+With zero residual, there is no finite maximizing precision.
+
+% Linear Regression, slides 35--44, Exercise 4 solutions, problem 7.
+\textbf{MAP and Bayesian prediction.}
+For fixed \(\alpha,\beta>0\), the isotropic Gaussian prior
+\(p(\mathbf w)=\mathcal N(\mathbf 0,\alpha^{-1}\mathbf I)\)
+makes MAP estimation equivalent to ridge with \(\lambda=\alpha/\beta\).
+The full posterior is \(\mathcal N(\boldsymbol\mu,\boldsymbol\Sigma)\) with
+\[
+  \boldsymbol\Sigma^{-1}=\alpha\mathbf I+\beta\boldsymbol\Phi^\top
+  \boldsymbol\Phi,\qquad
+  \boldsymbol\mu=\beta\boldsymbol\Sigma\boldsymbol\Phi^\top\mathbf y.
+\]
+For new features \(\boldsymbol\phi_*\), integrating over the posterior
+gives a Gaussian prediction with mean \(\boldsymbol\mu^\top\boldsymbol\phi_*\)
+and variance \(\beta^{-1}+\boldsymbol\phi_*^\top\boldsymbol\Sigma\boldsymbol\phi_*\).
+The two terms represent observation noise and weight uncertainty.
+If precision is also unknown, a conjugate prior can take the
+normal--gamma form: gamma for \(\beta\) and Gaussian for
+\(\mathbf w\mid\beta\) with covariance proportional to \(\beta^{-1}\).

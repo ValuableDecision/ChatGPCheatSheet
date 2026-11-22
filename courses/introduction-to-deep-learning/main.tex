@@ -1,0 +1,28 @@
+\ifdefined\coursepath\else
+  \documentclass[10pt,a4paper]{article}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[margin=17mm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\softmax}{softmax}
+
+\title{Introduction to Deep Learning\\\large TUM Cheat Sheet}
+\date{Winter Semester 2026/27}
+
+\providecommand{\coursepath}{}
+
+\begin{document}
+\maketitle
+
+\input{\coursepath chapters/course-overview}
+\input{\coursepath chapters/machine-learning-basics}
+\input{\coursepath chapters/neural-networks}
+\input{\coursepath chapters/backpropagation}
+\input{\coursepath chapters/scaling-optimization}
+\input{\coursepath chapters/training-neural-networks}
+
+\end{document}

@@ -1,0 +1,46 @@
+% Lecture 6: Training Neural Networks.
+% Slides: https://drive.google.com/file/d/19xeZxAwnEF-a_0-5gv36jNVfDVeDNMFs/view
+% Tutorial 6: https://drive.google.com/file/d/1yqmFcb3FhBX1cqojgeHpVcela57uYf99/view
+\section{Lecture 6: Training neural networks}
+
+% Lecture 6, slides 9--16 and 66.
+\textbf{Learning-rate schedules.} Use the epoch or update index \(t\)
+consistently. Inverse-time decay uses \(\alpha_t=\alpha_0/(1+kt)\)
+for \(k\ge0\). Exponential decay uses \(\alpha_t=\alpha_0\gamma^t\)
+for \(0<\gamma<1\). Step decay multiplies the rate by \(\gamma\)
+at scheduled boundaries. Warmup begins with smaller steps,
+increases to the intended rate, then hands over to the decay schedule.
+If gradients explode, norm clipping caps their magnitude at \(c>0\).
+\[
+  \boxed{g_{\mathrm{clip}}=g\min(1,c/\|g\|_2)
+    \quad\text{for } g\ne 0,\qquad 0\mapsto 0.}
+\]
+This preserves direction and bounds a plain SGD step by \(\alpha c\).
+
+% Lecture 6, slides 19--26 and 34--42. Tutorial 6, slides 14 and 16--17.
+\textbf{Selection and evaluation.} Fit weights on the training split.
+Use validation to select architecture, learning rate, batch size,
+regularization, and training duration. Evaluate the selected procedure
+on the untouched test set. In \(K\)-fold cross-validation, train a fresh
+model \(K\) times, each time holding out a different fold, and average
+the validation scores. Keep the final test set outside these folds.
+Grid search enumerates combinations and random search samples
+configurations from specified ranges. Start with a coarse search
+and refine around promising settings.
+
+% Lecture 6, slides 27--34 and 50--67. Tutorial 6, slides 8 and 15.
+\textbf{Read the learning curves.}
+Low training loss with worsening validation loss indicates overfitting.
+Smaller models, more data or augmentation, and stronger regularization
+can help. If both losses are high, check optimization and implementation
+first, then consider a longer run or larger model.
+Unexpectedly better validation than training performance warrants
+checking augmentation, evaluation settings, and comparability of metrics.
+
+\textbf{Debugging sequence.} Inspect inputs, labels, and transformations.
+Uniform predictions in \(K\)-class cross-entropy give initial loss
+\(\log K\). Try to fit one example and then a few examples before using
+the full dataset. Monitor train and validation curves together.
+Use the appropriate train/evaluation mode, clear gradients before
+the next unintended accumulation, and pass raw logits to a loss
+routine that performs log-softmax internally.

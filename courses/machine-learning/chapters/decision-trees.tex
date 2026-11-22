@@ -1,0 +1,60 @@
+% Machine Learning (IN2064), WS 2026/27: Decision Trees, slides 6--43.
+% https://drive.google.com/file/d/1YQ9QdO6VZfrGCi8w1rzmE7xujJeUOO5L/view
+% Exercise Sheet 2 solution: https://drive.google.com/file/d/1hw5N8YpNxp9aI081ithSsKZbVzwAl78b/view
+\section{Decision Trees}
+
+% Decision Trees slides 6--13, 25--29, 38--39; Sheet 2 solution, Problems 5--6 and 8.
+\textbf{Representation and inference.} A node tests a feature, a
+branch records the outcome, and a leaf specifies a prediction.
+Binary threshold tests \(x_j\le a\) partition numeric feature space
+into axis-aligned regions. Categorical features can use equality or
+subset tests. Route \(x\) to its leaf \(R\), with \(n_R\) training
+points and class counts \(n_{c,R}\). Estimate
+\(\widehat p(y=c\mid R)=n_{c,R}/n_R\) and predict the majority
+class. For regression, use the leaf mean and squared-error impurity.
+Threshold partitions depend on the order of values within each
+feature. Identical feature vectors always reach the same leaf.
+
+% Decision Trees slides 13--23; Sheet 2 solution, Problem 7.
+\textbf{Greedy learning.} At each node \(t\), compare candidate
+splits \(s\) that create nonempty children \(t_L,t_R\).
+Let \(\pi_c\) be the class fraction at the node.
+\[
+\begin{aligned}
+ i_E(t)&=1-\max_c\pi_c,
+ &i_H(t)&=-\sum_c\pi_c\log_2\pi_c,\qquad
+ i_G(t)=1-\sum_c\pi_c^2,\\
+ \Delta i(s,t)&=i(t)-\frac{n_L}{n_t}i(t_L)-\frac{n_R}{n_t}i(t_R).
+\end{aligned}
+\]
+Use \(0\log 0=0\). Choose the largest impurity reduction (information
+gain for entropy). Recompute class fractions separately in each
+child. Different child sizes require different weights. An impurity
+can decrease even when the children's majority labels stay the
+same, which misclassification rate alone can miss. For continuous
+features, midpoints between adjacent distinct observed values
+suffice to compare the training partitions. Recurse on both
+children. Global optimization over possible trees can be intractable.
+
+% Decision Trees slides 30--37.
+\textbf{Control overfitting.} Pre-pruning stops growing at a pure
+node or according to limits on depth, samples, or gain. In
+reduced-error post-pruning, grow the tree, evaluate replacing
+each candidate subtree with a leaf, then take the replacement
+with greatest validation-error reduction. Repeat while pruning
+helps (a tie may favor the smaller tree). Use \(K\)-fold validation
+to compare hyperparameters by rotating the held-out fold and
+averaging validation scores. Leave-one-out is \(K=N\).
+Fit preprocessing inside each fold. Refit with the selected
+settings on the full learning set and use the untouched test
+set for the final estimate.
+
+% Decision Trees slides 41--43.
+\textbf{Ensembles.} Bagging trains separate learners on bootstrap
+samples (sampling with replacement) and combines them by voting
+or averaging. Random forests add randomness in the candidate
+features to decorrelate trees. Boosting adds learners sequentially,
+focusing on previous mistakes through example weights
+(AdaBoost) or improving an objective through its gradients
+(gradient boosting). Stacking fits a meta-model to predictions
+of the base models.

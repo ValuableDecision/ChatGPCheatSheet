@@ -1,0 +1,64 @@
+% Machine Learning (IN2064), WS 2026/27: k-Nearest Neighbors, slides 4--21.
+% https://drive.google.com/file/d/18xLMb-ocjsmAEKj5Y7TK8mH4JY2aPSw1/view
+% Exercise Sheet 2 solution: https://drive.google.com/file/d/1hw5N8YpNxp9aI081ithSsKZbVzwAl78b/view
+\section{\(k\)-Nearest Neighbors}
+
+% kNN slides 4--13; Exercise Sheet 2 solution, Problems 1, 4, and 5.
+\textbf{Local prediction.} Store the labeled training points. For a
+query \(x\), find the index set \(N_k(x)\) of the \(k\) smallest
+distances to the training points. Resolve distance and voting ties
+consistently. Let \(w_i=1\) for equal votes, or
+\(w_i=1/d(x,x_i)\) for inverse-distance votes with nonzero distances.
+Then
+\[
+  \widehat p(y=c\mid x,k)
+     =\frac{\sum_{i\in N_k(x)}w_i\mathbf 1[y_i=c]}
+            {\sum_{i\in N_k(x)}w_i},
+  \qquad
+  \widehat y_{\text{reg}}
+     =\frac{\sum_{i\in N_k(x)}w_i y_i}{\sum_{i\in N_k(x)}w_i}.
+\]
+Choose the class maximizing \(\widehat p\), or use the weighted mean
+for regression. For inverse-distance weights, specify how exact
+matches are aggregated before dividing by distance. Small \(k\)
+fits local variations and noise. Large \(k\) smooths the prediction.
+Select \(k\) on validation data.
+
+% kNN slides 16--21; Exercise Sheet 2 solution, Problems 1--3 and 5.
+\textbf{Distance and scale.} With \(\Delta=u-v\), common choices are
+\[
+ d_1=\sum_j|\Delta_j|,\qquad d_2=\sqrt{\sum_j\Delta_j^2},
+ \qquad d_\infty=\max_j|\Delta_j|,\qquad
+ d_{\Sigma}=\sqrt{\Delta^\top\Sigma^{-1}\Delta}.
+\]
+The displayed Mahalanobis formula assumes a symmetric positive
+definite \(\Sigma\). Diagonal \(\Sigma\) with entries
+\(\sigma_j^2>0\) gives Euclidean distance after standardization.
+Fit \(\mu_j,\sigma_j\) on the training split, then apply
+\(x_j\mapsto(x_j-\mu_j)/\sigma_j\) to all splits. Although
+\(d_2\le d_1\) pointwise, rankings can differ. In leave-one-out
+validation, exclude the query point itself from the neighbor set.
+Naive prediction compares all \(N\) training points and stores
+them all. Index structures such as \(k\)-d trees can accelerate
+queries. In high dimensions, maintaining local sample density
+requires rapidly growing training sets.
+
+% kNN slides 14--15.
+\textbf{Binary evaluation.} Use the positive class consistently when
+counting true positives (TP), false positives (FP), false negatives
+(FN), and true negatives (TN). For nonzero denominators,
+\[
+\begin{aligned}
+ \mathrm{accuracy}
+   &=\frac{\mathrm{TP}+\mathrm{TN}}{\mathrm{TP}+\mathrm{FP}+\mathrm{FN}+\mathrm{TN}},
+ & \mathrm{precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},\\
+ \mathrm{recall}
+   &=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},
+ & \mathrm{specificity}&=\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FP}},\\
+ F_1&=\frac{2\,\mathrm{TP}}{2\,\mathrm{TP}+\mathrm{FP}+\mathrm{FN}},
+ & \mathrm{FNR}&=1-\mathrm{recall},\qquad
+   \mathrm{FPR}=1-\mathrm{specificity}.
+\end{aligned}
+\]
+With imbalanced classes, inspect class-specific rates alongside
+aggregate accuracy.

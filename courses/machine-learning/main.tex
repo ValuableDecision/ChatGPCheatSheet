@@ -1,0 +1,36 @@
+\ifdefined\coursepath\else
+  \documentclass{article}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=18mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\title{Machine Learning Cheat Sheet\\[2pt]
+  \large TUM, IN2064, Winter 2026/27}
+\author{}
+\date{}
+
+\providecommand{\coursepath}{}
+
+\begin{document}
+
+\maketitle
+
+\input{\coursepath chapters/introduction}
+\input{\coursepath chapters/nearest-neighbors}
+\input{\coursepath chapters/decision-trees}
+\input{\coursepath chapters/probabilistic-inference}
+\input{\coursepath chapters/linear-regression}
+\input{\coursepath chapters/linear-classification}
+\input{\coursepath chapters/optimization}
+\input{\coursepath chapters/deep-learning}
+
+\end{document}

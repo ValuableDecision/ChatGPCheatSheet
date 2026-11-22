@@ -1,0 +1,64 @@
+% Lecture 3: Introduction to Neural Networks.
+% Slides: https://drive.google.com/file/d/1wK9chFFYPn-JpKGxf54LqsvWjhqsIVd2/view
+% Exercise 2 (Math Background, solutions): https://drive.google.com/file/d/1qoZphr_1tJx4jmjG8K-KxHT725yWE2BA/view
+% Exercise 5 (solutions): https://drive.google.com/file/d/1-E_i6n1Wh0FqlbDL_6Js-RTJQeSIBJks/view
+% Tutorial 6: https://drive.google.com/file/d/1yqmFcb3FhBX1cqojgeHpVcela57uYf99/view
+\section{Lecture 3: Neural networks}
+
+% Lecture 3, slides 7--28 and 34--44.
+\textbf{Affine layers and activations.}
+Set \(h^{(0)}=x\). With \(h^{(\ell)}\in\mathbb R^{d_\ell}\), layer
+\(\ell\) has \(W^{(\ell)}\in\mathbb R^{d_\ell\times d_{\ell-1}}\) and
+\(b^{(\ell)}\in\mathbb R^{d_\ell}\) and computes
+\[
+  s^{(\ell)}=W^{(\ell)}h^{(\ell-1)}+b^{(\ell)},\qquad
+  h^{(\ell)}=A^{(\ell)}(s^{(\ell)}).
+\]
+Width counts units per layer, and depth counts layers. Affine
+layers composed without nonlinearities collapse to one affine map.
+Nonlinear activations allow nonlinear decision boundaries such as
+the partition required by XOR. A single sufficiently wide hidden ReLU
+layer can approximate continuous functions on compact domains.
+For a scalar input, each term \(v_j\max(0,x-b_j)\) changes the slope
+at the knot \(b_j\). Approximation capacity alone gives no guarantee
+about the training algorithm or generalization.
+
+% Lecture 3, slide 21. Exercise 2 solutions, task 4. Exercise 5 solutions,
+% layer.py, pp. 1--2. Tutorial 6, slides 4--5.
+\textbf{Common elementwise activations.}
+\[
+\begin{array}{l|l|l}
+  & A(z)& A'(z)\\ \hline
+  \text{Sigmoid} & (1+e^{-z})^{-1} & A(z)(1-A(z))\\
+  \tanh & \tanh z & 1-\tanh^2 z\\
+  \text{ReLU} & \max(0,z) & \mathbf{1}_{z>0}\ (z\ne 0)\\
+  \text{Leaky/PReLU} & z\ \text{if }z>0,\ az\ \text{otherwise}
+    & 1\ \text{if }z>0,\ a\ \text{if }z<0
+\end{array}
+\]
+Leaky ReLU fixes \(a\) (e.g., \(0.01\)) and PReLU learns it. At ReLU's
+kink use the convention of the implementation. Sigmoid and tanh
+saturate at large \(|z|\), giving small local derivatives.
+Maxout takes the maximum over affine scores. ELU uses \(A(z)=z\)
+for \(z>0\) and \(A(z)=a(e^z-1)\) otherwise.
+
+% Lecture 3, slides 45--52. Exercise 2 solutions, task 5, pp. 5--6.
+% Tutorial 6, slides 12--13.
+\textbf{Output and loss.}
+For regression, use continuous outputs and, e.g., average absolute
+error \(\frac1n\sum_i\|\hat y_i-y_i\|_1\) or average squared error
+\(\frac1n\sum_i\|\hat y_i-y_i\|_2^2\). For binary classification, use
+one sigmoid logit with BCE. For mutually exclusive classes with
+logits \(z\in\mathbb R^K\), use softmax and categorical cross-entropy.
+\[
+  p_j=\softmax(z)_j=\frac{e^{z_j}}{\sum_{k=1}^K e^{z_k}},
+  \qquad \boxed{L_i=-\sum_j y_{ij}\log p_{ij}=-\log p_{i,c_i}}
+  \quad\text{for one-hot class }c_i .
+\]
+Shift all logits by the same constant, typically \(-\max_j z_j\),
+before exponentiating to avoid overflow. Softmax preserves the
+ranking of logits. Its Jacobian has diagonal entries \(p_i(1-p_i)\)
+and off-diagonal entries \(-p_ip_j\). In vector form,
+\(J_{\softmax}=\operatorname{diag}(p)-pp^\top\), which gives
+\(\boxed{\nabla_z L=p-y}\) for one example with \(\sum_j y_j=1\).
+Average across samples if the loss uses a mean reduction.

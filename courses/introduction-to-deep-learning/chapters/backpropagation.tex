@@ -1,0 +1,51 @@
+% Lecture 4: Optimization and Backpropagation.
+% Slides: https://drive.google.com/file/d/1yB7EcX0m8u8TUb_1WewJV8hEq-EC9ZHA/view
+% Exercise 4 (solutions): https://drive.google.com/file/d/13Y9BYya3og0w4eKZpV4zU47nVrDDaree/view
+% Exercise 5 (solutions): https://drive.google.com/file/d/1-E_i6n1Wh0FqlbDL_6Js-RTJQeSIBJks/view
+\section{Lecture 4: Backpropagation and regularization}
+
+% Lecture 4, slides 9--20, 26--33 and 40.
+For a scalar loss \(L\) and a vector node \(v\), write
+\(\bar v=\nabla_v L\). The \textbf{forward pass} evaluates the
+computational graph in topological order and saves values needed
+for differentiation. The \textbf{backward pass} seeds \(\bar L=1\)
+and walks in reverse order. For each local operation \(u=f(v)\),
+accumulate the contribution \(J_f(v)^\top\bar u\) into \(\bar v\).
+Sum contributions when a value feeds more than one operation.
+For elementwise \(f\), this is \(\bar u\odot f'(v)\) with Hadamard
+product \(\odot\). At an addition gate every input gets the upstream
+derivative. At a multiplication gate each input also gets the factor
+from the other input.
+
+% Lecture 4, slides 41--46. Exercise 4 solutions, classifier.py / solver.py,
+% pp. 1--3. Exercise 5 solutions, affine layer, p. 2.
+\textbf{Affine layer gradients.} For one sample with \(s=Wh+b\),
+\[
+  \boxed{\bar W=\bar s\,h^\top,\qquad
+    \bar b=\bar s,\qquad\bar h=W^\top\bar s.}
+\]
+For a row-batched affine operation \(S=XU+\mathbf 1 b^\top\) with
+\(U=W^\top\) and \(G=\bar S\), the gradients are
+\[
+  \bar U=X^\top G,\qquad \bar b=G^\top\mathbf 1,\qquad \bar X=GU^\top.
+\]
+Bias gradients sum across the broadcast batch axis. If the batch
+loss is averaged, include \(1/n\) once in the upstream gradient.
+Run forward, compute loss, backpropagate, then update parameters.
+
+% Lecture 4, slides 11 and 33. Lecture 5, slide 55.
+\textbf{Gradient checking.} For a coordinate direction \(e_j\), compare
+backpropagation with the central difference
+\((L(\theta+h e_j)-L(\theta-h e_j))/(2h)\) for small \(h>0\).
+Hold the batch and all randomness fixed. Finite differences are
+expensive for all parameters and can disagree at kinks.
+Backpropagation shares intermediate calculations.
+
+% Lecture 4, slides 59--77.
+\textbf{Regularization.} Add a penalty \(\lambda R(\theta)\),
+\(\lambda\ge 0\), to the data loss to discourage complexity.
+\(R(\theta)=\|\theta\|_2^2\) adds \(2\lambda\theta\) to the gradient.
+\(R(\theta)=\|\theta\|_1\) encourages sparsity and uses a subgradient
+at zero. Larger \(\lambda\) increases the penalty's influence.
+Judge the strength on validation data. Regularization can improve
+generalization even when the training error rises.

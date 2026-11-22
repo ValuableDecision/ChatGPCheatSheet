@@ -1,0 +1,41 @@
+% TUM IN2064, Lecture 1: Introduction, WS 2026/27.
+% Slides: https://drive.google.com/file/d/1nuAURNYxrN0K4K_UJldLnniibeuN_ZEn/view
+% Exercise 1 (math refresher), solutions from the current course folder, labeled WS2024:
+% https://drive.google.com/file/d/1TQO4OxGclo3-pdfrKJn8tkitmnmI7oRI/view
+\section{Introduction}
+
+% Introduction, slides 11--18, 24.
+\textbf{Supervised learning.} Given training pairs
+\(\mathcal D=\{(\mathbf x_i,y_i)\}_{i=1}^N\), learn a predictor
+\(f:\mathcal X\to\mathcal Y\) that generalizes to unseen inputs.
+Categorical targets give classification, and continuous targets give
+regression. The course usually assumes independent and identically
+distributed (i.i.d.) samples.
+
+\textbf{Unsupervised learning} finds structure in unlabeled data, e.g.,
+clusters, lower-dimensional representations, or a generative model.
+\textbf{Semi-supervised learning} combines labeled and unlabeled data.
+\textbf{Active learning} selects instances to ask an oracle to label.
+\textbf{Reinforcement learning} chooses actions in an environment
+to maximize reward over time.
+
+% Introduction, slide 27. Exercise 1 solutions, problems 1--8 and 13--14.
+\textbf{Math refresher.}
+With input vectors \(\mathbf x_i\in\mathbb R^D\), place
+\(\mathbf x_i^\top\) in row \(i\) of \(\mathbf X\in\mathbb R^{N\times D}\).
+A symmetric matrix \(\mathbf A\) is positive semidefinite (PSD) iff
+\(\mathbf v^\top\mathbf A\mathbf v\ge0\) for all \(\mathbf v\), or equivalently
+iff its eigenvalues are nonnegative. Every Gram matrix
+\(\mathbf X^\top\mathbf X\) is PSD and is positive definite iff
+\(\mathbf X\) has full column rank.
+\[
+  \nabla_{\mathbf w}
+  \left(\tfrac12\mathbf w^\top\mathbf A\mathbf w+
+  \mathbf b^\top\mathbf w+c\right)
+  =\mathbf A\mathbf w+\mathbf b
+  \qquad(\mathbf A=\mathbf A^\top).
+\]
+For a random vector with mean \(\boldsymbol\mu\) and covariance
+\(\boldsymbol\Sigma\), the affine transform \(\mathbf A\mathbf x+\mathbf b\)
+has mean \(\mathbf A\boldsymbol\mu+\mathbf b\) and covariance
+\(\mathbf A\boldsymbol\Sigma\mathbf A^\top\).

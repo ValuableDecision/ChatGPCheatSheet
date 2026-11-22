@@ -1,0 +1,83 @@
+% TUM IN2064, Lecture 5: Linear Classification, WS 2026/27.
+% Slides: https://drive.google.com/file/d/1snbb4Pdb30AS8tN8nHrdBvEkUrDkn7Jg/view
+% Exercise 5 solutions: https://drive.google.com/file/d/1YS6w24K_h8DyLA1yMvrJpgyd5C7L4jwo/view
+\section{Linear Classification}
+
+% Linear Classification, slides 4--15. Exercise 5 solutions, problem 7.
+\textbf{Linear decisions.}
+For binary labels \(y_i\in\{0,1\}\), use the score
+\(\mathbf w^\top\mathbf x+w_0\), predict 1 for a positive score,
+and count misclassifications with \(\sum_i I(\hat y_i\ne y_i)\).
+In the perceptron, absorb \(w_0\) by adding a constant feature and
+update \(\mathbf w\gets\mathbf w+(y_i-\hat y_i)\mathbf x_i\)
+on each mistake. Repeated passes make finitely many updates on a
+finite, strictly linearly separable dataset. A fixed nonlinear
+feature map can make a linear boundary possible in feature space.
+For multiple classes, one-vs-rest fits \(C\) classifiers and can
+produce conflicting decisions. One-vs-one fits \(C(C-1)/2\) classifiers
+and uses votes. A multiclass linear discriminant chooses the largest
+of \(C\) affine scores, yielding convex class regions.
+
+% Linear Classification, slides 16 and 18--26. Exercise 5 solutions, problems 1--3.
+\textbf{Generative classification.}
+Fit a prior \(\pi_c=p(y=c)\) and a class-conditional density \(p(\mathbf x\mid c)\).
+Under zero-one loss, predict the class with the highest posterior,
+or equivalently the highest score \(s_c=\log\pi_c+\log p(\mathbf x\mid c)\).
+The normalized posterior is \(\operatorname{softmax}(\mathbf s)\).
+For a binary model, \(p(y=1\mid\mathbf x)=\sigma(s_1-s_0)\), with
+\(\sigma(a)=(1+e^{-a})^{-1}\). The boundary solves \(s_1-s_0=0\).
+
+\textbf{Linear discriminant analysis (LDA).}
+Assume \(\mathbf x\mid c\sim\mathcal N(\boldsymbol\mu_c,\boldsymbol\Sigma)\)
+with a shared, invertible covariance. Dropping terms common to all
+classes gives the scores
+\[
+  s_c'=\mathbf x^\top\boldsymbol\Sigma^{-1}\boldsymbol\mu_c
+      -\tfrac12\boldsymbol\mu_c^\top\boldsymbol\Sigma^{-1}\boldsymbol\mu_c
+      +\log\pi_c .
+\]
+Estimate \(\pi_c\) by the class frequency, \(\boldsymbol\mu_c\) by the
+class mean, and \(\boldsymbol\Sigma\) by the pooled within-class scatter
+divided by the total sample count \(N\). Compute each residual relative
+to its own class mean. The shared quadratic term cancels between scores.
+
+% Linear Classification, slides 27--30. Exercise 5 solutions, problem 8.
+\textbf{Naive Bayes.}
+Assume feature independence conditional on the class, so that
+\(p(\mathbf x\mid c)=\prod_j p(x_j\mid c)\).
+Choose appropriate univariate likelihoods for the feature types and
+sum their log likelihoods in \(s_c\).
+For Gaussian features this gives a diagonal covariance per class.
+When these covariances differ, the binary log-odds retain the quadratic
+term
+\(\tfrac12\mathbf x^\top(\boldsymbol\Sigma_0^{-1}-
+\boldsymbol\Sigma_1^{-1})\mathbf x\).
+The full score also contains a log-determinant term for each covariance.
+
+% Linear Classification, slides 32--38. Exercise 5 solutions, problems 4 and 6.
+\textbf{Discriminative classification.}
+Logistic regression directly learns the conditional probability
+\(p_i=\sigma(\mathbf w^\top\mathbf x_i)\), with the bias absorbed.
+For independent examples the negative log likelihood is binary
+cross-entropy:
+\[
+  \boxed{E(\mathbf w)=-\sum_i
+    \bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr]},
+  \qquad
+  \nabla E=\mathbf X^\top(\mathbf p-\mathbf y).
+\]
+The sigmoid derivative is \(\sigma(a)(1-\sigma(a))\).
+The loss is convex and is minimized numerically. On strictly
+separable data, scaling a separator can drive the unregularized
+loss toward zero without a finite minimizer. A positive L2 penalty
+on all parameters yields a finite solution.
+
+% Linear Classification, slides 26 and 39--41. Exercise 5 solutions, problem 5.
+\textbf{Multiclass logistic regression.}
+Use logits \(z_{ic}=\mathbf w_c^\top\mathbf x_i\),
+probabilities \(p_{ic}=e^{z_{ic}}/\sum_j e^{z_{ij}}\), and
+one-hot targets \(y_{ic}=I(y_i=c)\). Minimize
+\(-\sum_i\sum_c y_{ic}\log p_{ic}\).
+Adding any common shift to a sample's logits leaves its probabilities
+unchanged, so subtract the maximum logit before exponentiating.
+With two classes, \(p_{i1}=\sigma(z_{i1}-z_{i0})\).

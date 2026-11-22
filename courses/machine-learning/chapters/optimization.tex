@@ -1,0 +1,92 @@
+% TUM IN2064, Lecture 6: Optimization, WS 2026/27.
+% Slides: https://drive.google.com/file/d/13lZc89ShpkYEXtrKTMggzOoiPziXEhmJ/view
+% Exercise 6 sheet: https://drive.google.com/file/d/1Raf0iXKzVHtgOqVB0SZwA4r27pGcDcER/view
+\section{Optimization}
+
+% Optimization, slides 3--14. Exercise 6, problems 1--4.
+\textbf{Convexity.} A set is convex if it contains each segment between
+its points. A function \(f\) on a convex domain is convex iff
+\[
+  f((1-t)\mathbf x+t\mathbf y)\le
+  (1-t)f(\mathbf x)+t f(\mathbf y),\qquad 0\le t\le1 .
+\]
+For differentiable \(f\), equivalently every tangent plane is a global
+lower bound:
+\(f(\mathbf y)\ge f(\mathbf x)+\nabla f(\mathbf x)^\top(\mathbf y-\mathbf x)\).
+For twice differentiable \(f\) on an open convex domain, equivalently
+\(\nabla^2 f(\mathbf x)\succeq0\) everywhere. To disprove convexity, find
+a violating segment or a point and direction of negative curvature.
+For convex \(f\), every local minimum on a convex domain is global.
+An unconstrained differentiable interior optimum is stationary.
+Conversely, a stationary point of a convex function is a global
+minimizer. Strict convexity gives at most one minimizer.
+
+\textbf{Closure rules.} Nonnegative sums, pointwise maxima, and affine
+precomposition preserve convexity. The composition \(g\circ f\)
+is convex when \(f\) is convex and \(g\) is convex and nondecreasing
+on the range of \(f\). Intersections of convex sets are convex.
+
+% Optimization, slides 16--25. Exercise 6, problem 5.
+\textbf{Gradient methods.} For a one-dimensional differentiable convex
+problem, bisect a bracket where the monotone derivative changes sign.
+In several dimensions, follow the negative gradient:
+\[
+  \boxed{\boldsymbol\theta_{t+1}=\boldsymbol\theta_t
+         -\tau_t\nabla f(\boldsymbol\theta_t).}
+\]
+Use a fixed or scheduled learning rate, or select \(\tau_t\) by line
+search along this direction. A large step can oscillate or diverge.
+On a positive-definite quadratic with Hessian \(\mathbf H\), the error
+multiplier in an eigendirection is \(1-\tau\lambda_i(\mathbf H)\).
+Thus \(0<\tau<2/\lambda_{\max}(\mathbf H)\) contracts all directions.
+
+% Optimization, slide 18. The slide's strict chord inequality alone
+% does not imply strong convexity; the rate requires a uniform modulus.
+For \(L\)-smooth, \(\mu\)-strongly convex \(f\) on \(\mathbb R^d\), a step
+\(\tau=1/L\) gives geometric decrease of the objective gap with factor
+\(1-\mu/L\). Smoothness means the gradient is \(L\)-Lipschitz.
+Strong convexity adds \(\tfrac{\mu}{2}\|\mathbf y-\mathbf x\|^2\) to the
+tangent lower bound, with \(\mu>0\).
+
+% Optimization, slides 26--28.
+\textbf{Momentum and Adam.} In the lecture's momentum convention,
+\(\mathbf m_t=\tau\mathbf g_t+\gamma\mathbf m_{t-1}\) and
+\(\boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\mathbf m_t\).
+AdaGrad reduces coordinate step sizes using the running sum of squared
+gradients. Adam instead uses exponential moving averages of gradients
+and their squares. For \(t\ge1\), zero-initialized moments, and
+\(\mathbf g_t=\nabla f(\boldsymbol\theta_t)\) or its batch estimate,
+\[
+  \begin{aligned}
+    \mathbf m_t&=\beta_1\mathbf m_{t-1}+(1-\beta_1)\mathbf g_t,&
+    \widehat{\mathbf m}_t&=\mathbf m_t/(1-\beta_1^t),\\
+    \mathbf v_t&=\beta_2\mathbf v_{t-1}+(1-\beta_2)\mathbf g_t^{\odot2},&
+    \widehat{\mathbf v}_t&=\mathbf v_t/(1-\beta_2^t),\\
+    \boldsymbol\theta_{t+1}&=\boldsymbol\theta_t
+      -\tau\,\widehat{\mathbf m}_t/(\sqrt{\widehat{\mathbf v}_t}+\varepsilon).
+  \end{aligned}
+\]
+Squares, roots, and vector divisions are elementwise.
+
+% Optimization, slides 29--32.
+\textbf{Newton's method.} Minimize the local quadratic model by finding
+\(\boldsymbol\delta_t\) from
+\(\nabla^2 f(\boldsymbol\theta_t)\boldsymbol\delta_t
+=-\nabla f(\boldsymbol\theta_t)\), then add the step to
+\(\boldsymbol\theta_t\). Positive-definite curvature gives a unique
+descent direction away from stationary points. Singular or indefinite
+curvature can require damping or another update.
+The dense Hessian has \(O(d^2)\) entries for \(d\) parameters.
+
+% Optimization, slides 33--39. Exercise 6, problems 2 and 6.
+\textbf{Stochastic gradient descent.} For empirical mean loss
+\(f(\boldsymbol\theta)=\tfrac1N\sum_i L_i(\boldsymbol\theta)\),
+replace the full gradient by
+\(\tfrac1{|S|}\sum_{i\in S}\nabla L_i(\boldsymbol\theta)\)
+for a uniformly sampled mini-batch \(S\). This estimate is unbiased
+for the mean gradient at a fixed iterate under independent batch
+sampling. For a summed objective, multiply by \(N\).
+Add the gradient of a separate regularizer once per update.
+Larger batches usually reduce gradient variance. One pass through the
+dataset is an epoch. Convergence depends on the objective and step
+schedule. For example, constant steps can retain noise around an optimum.

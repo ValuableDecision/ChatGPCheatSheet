@@ -1,0 +1,68 @@
+% Machine Learning (IN2064), WS 2026/27: Probabilistic Inference.
+% https://drive.google.com/file/d/1vHNjBIN1CcP5KsjlO_2sfc545DiadgCS/view
+% Exercise Sheet 3 solution: https://drive.google.com/file/d/167He3f4jEUHyARraz1w_LjPJ4zfnuiqV/view
+\section{Probabilistic Inference}
+
+% Probabilistic Inference slides 6--19, 21--22, and 33; Sheet 3 solution, Problems 1--3 and 6--7.
+\textbf{Likelihood, prior, and posterior.}
+For observations that are independent and identically distributed
+conditional on \(\theta\), the likelihood is
+\(p(D\mid\theta)=\prod_{n=1}^N p(x_n\mid\theta)\).
+Writing \(p(\theta)\) for the prior,
+\[
+  p(\theta\mid D)=\frac{p(D\mid\theta)p(\theta)}{p(D)},
+  \qquad p(D)=\int p(D\mid\vartheta)p(\vartheta)\,d\vartheta
+\]
+with a sum for discrete parameters. The evidence \(p(D)\)
+normalizes the posterior. Regions with zero prior mass retain zero
+posterior mass. With positive likelihood and posterior on the
+candidate support,
+\[
+ \widehat\theta_{\mathrm{MLE}}\in\arg\max_\theta\log p(D\mid\theta),
+ \qquad
+ \widehat\theta_{\mathrm{MAP}}\in\arg\max_\theta
+   \bigl[\log p(D\mid\theta)+\log p(\theta)\bigr].
+\]
+The logarithm preserves maximizers and turns the product into a
+sum. Drop constants independent of the optimized parameter.
+Check the support and its boundaries as well as interior stationary
+points. MLE and MAP coincide under a constant positive prior on
+the parameter domain when that prior is proper. A nonzero constant
+density on all of \(\mathbb R\) is improper.
+
+% Probabilistic Inference slides 23--36; Sheet 3 solution, Problems 4, 8--9.
+\textbf{Conjugacy.} The prior is conjugate when the posterior stays
+in the same family. Match the unnormalized posterior kernel to
+a known density and read off its parameters. For example, complete
+the square for a Gaussian kernel or collect the powers and rate
+for a Gamma kernel.
+For Bernoulli data with \(s\) ones and \(f\) zeros and prior
+\(\theta\sim\mathrm{Beta}(a,b)\), \(a,b>0\),
+\[
+   \theta\mid D\sim\mathrm{Beta}(a+s,b+f),\qquad
+   \mathbb E[\theta\mid D]=\frac{a+s}{a+b+s+f},\qquad
+   \widehat\theta_{\rm MAP}=\frac{a+s-1}{a+b+s+f-2}
+   \quad(a+s,b+f>1).
+\]
+The likelihood mode is \(s/(s+f)\) for \(s+f>0\).
+The Beta posterior mean combines the prior mean and the observed
+fraction, weighted by \(a+b\) and \(s+f\). At other Beta shape
+parameters, analyze the boundary modes. In the Bernoulli setting
+Hoeffding gives
+\(\Pr(|\widehat\theta_{\rm MLE}-\theta|\ge\varepsilon)
+\le 2e^{-2N\varepsilon^2}\) for \(N=s+f\).
+
+% Probabilistic Inference slides 32 and 38--42; Sheet 3 solution, Problems 4--5 and 8.
+\textbf{Posterior prediction.}
+Point-estimate prediction uses \(p(x_{\rm new}\mid\widehat\theta)\).
+If \(x_{\rm new}\) and \(D\) are independent conditional on
+\(\theta\), fully Bayesian prediction uses
+\[
+ \boxed{p(x_{\rm new}\mid D)
+   =\int p(x_{\rm new}\mid\theta)\,p(\theta\mid D)\,d\theta.}
+\]
+For the next Bernoulli outcome, its success probability is the
+posterior mean of \(\theta\). With Gaussian additive noise, independent
+draws of the uncertain mean and observation noise contribute both
+variances to the predictive distribution. A posterior credible
+interval describes probability under the posterior.

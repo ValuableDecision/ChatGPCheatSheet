@@ -1,0 +1,66 @@
+% Machine Learning (IN2064), WS 2026/27: Deep Learning I, Lecture 7.
+% https://drive.google.com/file/d/1NScgewzSmBS3rBi2utfhtnyIQRdB9P79/view
+% Exercise Sheet 07 (problems): https://drive.google.com/file/d/1vkSLTNgG7z-ty7aQwdQmxHlZqifZBpZW/view
+\section{Deep Learning I}
+
+% Deep Learning I slides 3--15.
+\textbf{Feed-forward networks.} A multilayer perceptron learns
+feature maps jointly with the predictor. With column vectors,
+take \(h_0=x\), \(a_\ell=W_\ell h_{\ell-1}+b_\ell\), and
+\(h_\ell=\sigma_\ell(a_\ell)\). Each output dimension needs one
+row of \(W_\ell\). Composing affine maps with identity
+activations gives a single affine map. Nonlinear hidden
+activations such as ReLU, sigmoid, or \(\tanh\) allow nonlinear
+decision boundaries. Most hidden activations act elementwise.
+Softmax couples its components.
+
+With a suitable nonlinear hidden activation (e.g.\ sigmoid) and
+enough hidden units, one hidden layer with a linear output can
+approximate continuous functions on compact sets arbitrarily
+well. This existence result gives no training or generalization
+guarantee. Additional layers can represent some functions more
+compactly than an equally expressive shallow network.
+
+% Deep Learning I slides 17--22; Exercise Sheet 07, Problems 3--4.
+\textbf{Output and loss.} For a logit \(a\),
+\(\operatorname{sigmoid}(a)=(1+e^{-a})^{-1}\). For a vector
+\(a\), \(\operatorname{softmax}(a)_i=e^{a_i}/\sum_j e^{a_j}\).
+Use the observation model to derive the per-example negative
+log-likelihood:
+\[
+\begin{array}{l|l|l}
+ \text{Observation} & \text{Output} & \text{Loss, up to constants}\\ \hline
+ \text{Bernoulli} & p=\operatorname{sigmoid}(a)
+    & -y\log p-(1-y)\log(1-p)\\
+ \text{Categorical} & p=\operatorname{softmax}(a)
+    & -\sum_i y_i\log p_i\quad(y\text{ one-hot})\\
+ \text{Gaussian, fixed }\sigma^2 & \widehat y=a
+    & (y-\widehat y)^2/(2\sigma^2)
+\end{array}
+\]
+To compute log-softmax, use
+\(\log p_i=a_i-\operatorname{LSE}(a)\) with
+\(\operatorname{LSE}(a)=m+\log\sum_j e^{a_j-m}\) and
+\(m=\max_j a_j\). The largest exponential in the shifted sum is
+one. Aggregate example losses by a sum or mean consistently.
+
+% Deep Learning I slides 24--38 and 40--46; Exercise Sheet 07, Problems 1--2.
+\textbf{Backpropagation.} Cache needed values during a forward pass
+through the computational graph. Seed the loss gradient with one
+and traverse the graph in reverse topological order. For
+\(v=f(u)\) and column adjoints \(\overline v=\nabla_v E\),
+add \(J_{v,u}^{\top}\overline v\) to \(\overline u\). At a shared
+input, add all downstream contributions. Compute these products
+directly to avoid materializing full Jacobians. For example, for
+\(a=Wh+b\) and \(z=\sigma(a)\) with elementwise \(\sigma\),
+\[
+ \overline a=\overline z\odot\sigma'(a),\qquad
+ \nabla_WE=\overline a h^\top,\qquad
+ \overline b=\overline a,\qquad
+ \overline h=W^\top\overline a .
+\]
+For a batch, aggregate the parameter gradients over examples
+with the same reduction as the loss. Backpropagation computes
+gradients, which an optimizer can use in an update such as
+\(W\gets W-\tau\nabla_W E\) for step size \(\tau>0\).
+Neural-network training objectives are generally nonconvex.

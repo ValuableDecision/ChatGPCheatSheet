@@ -1,0 +1,71 @@
+% Lecture 2: Machine Learning Basics.
+% Slides: https://drive.google.com/file/d/1ggk_vDIXHIKrs49mkrG5DgzxdNNsRPbl/view
+% Exercise 2 (Math Background, solutions): https://drive.google.com/file/d/1qoZphr_1tJx4jmjG8K-KxHT725yWE2BA/view
+% Exercise 3 (Data Loading, solutions): https://drive.google.com/file/d/1J6yxJ_8AqBIEmR3f2N9-qJKIQosZ56DP/view
+\section{Lecture 2: Machine learning basics}
+
+% Lecture 2, slides 10--14, 19--30, and 82.
+\textbf{Learning settings.}
+Supervised learning uses labeled pairs \((x_i,y_i)\). Regression predicts
+continuous targets and classification predicts discrete labels.
+Unsupervised learning extracts structure from unlabeled inputs.
+Reinforcement learning uses rewards from interaction with an environment.
+The \(k\)-nearest-neighbor classifier stores labeled training data,
+finds the \(k\) closest samples under a chosen distance, and votes over
+their labels. Both \(k\) and the distance (e.g., \(\ell_1\) or \(\ell_2\))
+are hyperparameters. Small \(k\) can make predictions sensitive to noise.
+Fit models on training data, select hyperparameters on validation
+data, and reserve the test set for final assessment.
+
+% Lecture 2, slides 33--52 and 63--70. Exercise 2 solutions, 2(a)--(c), pp. 1--2.
+\subsection{Linear regression and maximum likelihood}
+With inputs as rows of \(X\), \(\hat y=X\theta\). Append a column of ones
+to \(X\) for an intercept. For \(n\) scalar targets,
+\[
+  J(\theta)=\frac1n\|X\theta-y\|_2^2,\qquad
+  \nabla_\theta J=\frac{2}{n}X^\top(X\theta-y),\qquad
+  \boxed{X^\top X\theta=X^\top y.}
+\]
+Squared loss is convex and emphasizes large residuals. If \(X\) has
+full column rank, \(\theta=(X^\top X)^{-1}X^\top y\) is the unique
+solution. The normal equations still characterize minimizers for a
+rank-deficient design.
+
+% Lecture 2, slides 56--70 and 77--82.
+\textbf{Maximum likelihood.} For conditionally independent targets
+from the assumed model,
+\[
+  p_\theta(y\mid X)=\prod_{i=1}^n p_\theta(y_i\mid x_i),
+  \qquad
+  \boxed{\theta_{\mathrm{ML}}\in
+    \argmin_\theta\left[-\sum_{i=1}^{n}\log p_\theta(y_i\mid x_i)\right].}
+\]
+With Gaussian errors of fixed variance \(\sigma^2\) and mean prediction
+\(X\theta\), the negative log-likelihood is
+\(\tfrac{n}{2}\log(2\pi\sigma^2)+\tfrac{1}{2\sigma^2}\|y-X\theta\|_2^2\).
+Its optimum therefore matches least squares.
+
+% Lecture 2, slides 72--82. Exercise 2 solutions, task 4, p. 4;
+% Exercise 4 solutions, classifier and loss, pp. 1--3.
+\subsection{Logistic regression}
+For \(y_i\in\{0,1\}\), an affine logit \(z_i=x_i^\top\theta\) gives
+\(p_i=P_\theta(y_i=1\mid x_i)=\sigma(z_i)\) with
+\(\sigma(z)=1/(1+e^{-z})\). The \(p_i=1/2\) decision boundary is
+\(z_i=0\). The mean Bernoulli negative log-likelihood is binary
+cross-entropy (BCE).
+\[
+  \boxed{J(\theta)=-\frac1n\sum_{i=1}^n
+    [y_i\log p_i+(1-y_i)\log(1-p_i)]},
+  \qquad \nabla_\theta J=\frac1n X^\top(p-y).
+\]
+The logit gradient of a single example is \(p_i-y_i\), by combining
+BCE with \(\sigma'(z_i)=p_i(1-p_i)\). Fit by iterative optimization.
+
+% Exercise 3 solutions, dataloader.py and transforms.py, pp. 1--4.
+\textbf{Data pipeline.} A dataset returns a sample and its label. A loader
+collates samples into batches, optionally shuffles the training indices,
+and can drop the final incomplete batch. A dataset of size \(n\)
+with batch size \(m\) yields \(\lfloor n/m\rfloor\) batches if the tail is
+dropped and \(\lceil n/m\rceil\) otherwise. For per-channel normalization,
+use \((x_c-\mu_c)/\sigma_c\) when \(\sigma_c>0\). Estimate channel
+statistics on the training split and reuse them for validation and test.
