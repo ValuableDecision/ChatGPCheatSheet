@@ -11,11 +11,14 @@ row \(\boldsymbol\phi(\mathbf x_i)^\top\) per sample in the design matrix
 =\mathbf w^\top\boldsymbol\phi(\mathbf x)\). Basis functions can make the
 model nonlinear in \(\mathbf x\) while keeping it linear in the weights.
 \[
-  E_{\mathrm{LS}}(\mathbf w)=
-  \tfrac12\|\boldsymbol\Phi\mathbf w-\mathbf y\|_2^2,
-  \qquad
-  \boxed{\boldsymbol\Phi^\top\boldsymbol\Phi\,\mathbf w
-          =\boldsymbol\Phi^\top\mathbf y.}
+  \begin{aligned}
+    E_{\mathrm{LS}}(\mathbf w)&=\tfrac12\|\boldsymbol\Phi\mathbf w-\mathbf y\|_2^2,\\
+    \nabla_{\mathbf w} E_{\mathrm{LS}}
+      &=\boldsymbol\Phi^\top(\boldsymbol\Phi\mathbf w-\mathbf y),\\
+    \text{Normal equations}\quad
+      &\boxed{\boldsymbol\Phi^\top\boldsymbol\Phi\,\mathbf w
+              =\boldsymbol\Phi^\top\mathbf y.}
+  \end{aligned}
 \]
 If \(\boldsymbol\Phi\) has full column rank, the minimizer is unique.
 In general \(\boldsymbol\Phi^\dagger\mathbf y\) gives the
@@ -58,9 +61,12 @@ with independent \(\epsilon_i\sim\mathcal N(0,\beta^{-1})\), where
   =\tfrac{\beta}{2}\|\boldsymbol\Phi\mathbf w-\mathbf y\|^2
     -\tfrac N2\log\beta+\tfrac N2\log(2\pi).
 \]
-The maximum-likelihood weights minimize least squares, and
-\(\widehat\beta_{\mathrm{ML}}^{-1}
-=\|\boldsymbol\Phi\mathbf w_{\mathrm{ML}}-\mathbf y\|^2/N\).
+The maximum-likelihood weights minimize least squares. The fitted
+noise variance is the mean squared residual:
+\[
+  \widehat\beta_{\mathrm{ML}}^{-1}
+    =\frac{1}{N}\|\boldsymbol\Phi\mathbf w_{\mathrm{ML}}-\mathbf y\|^2 .
+\]
 With zero residual, there is no finite maximizing precision.
 
 % Linear Regression, slides 35--44, Exercise 4 solutions, problem 7.
@@ -74,10 +80,16 @@ The full posterior is \(\mathcal N(\boldsymbol\mu,\boldsymbol\Sigma)\) with
   \boldsymbol\Phi,\qquad
   \boldsymbol\mu=\beta\boldsymbol\Sigma\boldsymbol\Phi^\top\mathbf y.
 \]
-For new features \(\boldsymbol\phi_*\), integrating over the posterior
-gives a Gaussian prediction with mean \(\boldsymbol\mu^\top\boldsymbol\phi_*\)
-and variance \(\beta^{-1}+\boldsymbol\phi_*^\top\boldsymbol\Sigma\boldsymbol\phi_*\).
-The two terms represent observation noise and weight uncertainty.
+For new features \(\boldsymbol\phi_*=\boldsymbol\phi(\mathbf x_*)\),
+integrate over the posterior to get
+\[
+  \boxed{p(y_*\mid\mathbf x_*,\mathcal D)=
+    \mathcal N\!\left(y_*\mid
+       \boldsymbol\mu^\top\boldsymbol\phi_*,
+       \beta^{-1}+\boldsymbol\phi_*^\top\boldsymbol\Sigma\boldsymbol\phi_*
+    \right).}
+\]
+The two variance terms account for observation noise and weight uncertainty.
 If precision is also unknown, a conjugate prior can take the
 normal--gamma form: gamma for \(\beta\) and Gaussian for
 \(\mathbf w\mid\beta\) with covariance proportional to \(\beta^{-1}\).

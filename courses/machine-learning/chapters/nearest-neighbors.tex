@@ -5,34 +5,43 @@
 
 % kNN slides 4--13; Exercise Sheet 2 solution, Problems 1, 4, and 5.
 \textbf{Local prediction.} Store the labeled training points. For a
-query \(x\), find the index set \(N_k(x)\) of the \(k\) smallest
+query \(\mathbf x\), find the index set \(N_k(\mathbf x)\) of the \(k\) smallest
 distances to the training points. Resolve distance and voting ties
-consistently. Let \(w_i=1\) for equal votes, or
-\(w_i=1/d(x,x_i)\) for inverse-distance votes with nonzero distances.
-Then
+consistently. Let \(I(e)\) be the indicator of event \(e\) and
+\(Z=\sum_{i\in N_k(\mathbf x)}w_i\). Use \(w_i=1\) for equal votes
+(\(Z=k\)) or \(w_i=1/d(\mathbf x,\mathbf x_i)\) for inverse-distance
+votes with nonzero distances.
 \[
-  \widehat p(y=c\mid x,k)
-     =\frac{\sum_{i\in N_k(x)}w_i\mathbf 1[y_i=c]}
-            {\sum_{i\in N_k(x)}w_i},
-  \qquad
-  \widehat y_{\text{reg}}
-     =\frac{\sum_{i\in N_k(x)}w_i y_i}{\sum_{i\in N_k(x)}w_i}.
+  \begin{aligned}
+    \text{Classification}\quad
+    &p(y=c\mid\mathbf x,k)
+        =\frac{1}{Z}\sum_{i\in N_k(\mathbf x)}w_i I(y_i=c),
+      &\widehat y&\in\operatorname*{arg\,max}_c p(y=c\mid\mathbf x,k),\\
+    \text{Regression}\quad
+    &\widehat y=\frac{1}{Z}\sum_{i\in N_k(\mathbf x)}w_i y_i .
+  \end{aligned}
 \]
-Choose the class maximizing \(\widehat p\), or use the weighted mean
-for regression. For inverse-distance weights, specify how exact
+For inverse-distance weights, specify how exact
 matches are aggregated before dividing by distance. Small \(k\)
 fits local variations and noise. Large \(k\) smooths the prediction.
 Select \(k\) on validation data.
 
 % kNN slides 16--21; Exercise Sheet 2 solution, Problems 1--3 and 5.
-\textbf{Distance and scale.} With \(\Delta=u-v\), common choices are
+\textbf{Distance and scale.} Set \(\boldsymbol\Delta=\mathbf u-\mathbf v\).
 \[
- d_1=\sum_j|\Delta_j|,\qquad d_2=\sqrt{\sum_j\Delta_j^2},
- \qquad d_\infty=\max_j|\Delta_j|,\qquad
- d_{\Sigma}=\sqrt{\Delta^\top\Sigma^{-1}\Delta}.
+  \begin{array}{@{}ll@{\qquad}ll@{}}
+    L_1 & \sum_j|\Delta_j|
+      & L_2 & \sqrt{\sum_j\Delta_j^2}\\
+    L_\infty & \max_j|\Delta_j|
+      & \text{Mahalanobis} &
+        \sqrt{\boldsymbol\Delta^\top\boldsymbol\Sigma^{-1}\boldsymbol\Delta}\\
+    \text{Cosine similarity} &
+      \dfrac{\mathbf u^\top\mathbf v}{\|\mathbf u\|_2\|\mathbf v\|_2}
+  \end{array}
 \]
 The displayed Mahalanobis formula assumes a symmetric positive
-definite \(\Sigma\). Diagonal \(\Sigma\) with entries
+definite \(\boldsymbol\Sigma\). The cosine formula needs nonzero vectors.
+Diagonal \(\boldsymbol\Sigma\) with entries
 \(\sigma_j^2>0\) gives Euclidean distance after standardization.
 Fit \(\mu_j,\sigma_j\) on the training split, then apply
 \(x_j\mapsto(x_j-\mu_j)/\sigma_j\) to all splits. Although

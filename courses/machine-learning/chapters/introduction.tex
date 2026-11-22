@@ -36,6 +36,8 @@ iff its eigenvalues are nonnegative. Every Gram matrix
   \qquad(\mathbf A=\mathbf A^\top).
 \]
 For a random vector with mean \(\boldsymbol\mu\) and covariance
-\(\boldsymbol\Sigma\), the affine transform \(\mathbf A\mathbf x+\mathbf b\)
-has mean \(\mathbf A\boldsymbol\mu+\mathbf b\) and covariance
-\(\mathbf A\boldsymbol\Sigma\mathbf A^\top\).
+\(\boldsymbol\Sigma\), put \(\mathbf z=\mathbf A\mathbf x+\mathbf b\).
+\[
+  \mathbb E[\mathbf z]=\mathbf A\boldsymbol\mu+\mathbf b,\qquad
+  \operatorname{Cov}(\mathbf z)=\mathbf A\boldsymbol\Sigma\mathbf A^\top .
+\]

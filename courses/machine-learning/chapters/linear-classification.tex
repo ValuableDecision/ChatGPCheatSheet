@@ -23,9 +23,13 @@ of \(C\) affine scores, yielding convex class regions.
 Fit a prior \(\pi_c=p(y=c)\) and a class-conditional density \(p(\mathbf x\mid c)\).
 Under zero-one loss, predict the class with the highest posterior,
 or equivalently the highest score \(s_c=\log\pi_c+\log p(\mathbf x\mid c)\).
-The normalized posterior is \(\operatorname{softmax}(\mathbf s)\).
-For a binary model, \(p(y=1\mid\mathbf x)=\sigma(s_1-s_0)\), with
-\(\sigma(a)=(1+e^{-a})^{-1}\). The boundary solves \(s_1-s_0=0\).
+\[
+  p(y=c\mid\mathbf x)=\frac{e^{s_c}}{\sum_j e^{s_j}},
+  \qquad
+  p(y=1\mid\mathbf x)=\sigma(s_1-s_0)\quad(C=2).
+\]
+Here \(\sigma(a)=(1+e^{-a})^{-1}\). The binary decision boundary
+solves \(s_1-s_0=0\).
 
 \textbf{Linear discriminant analysis (LDA).}
 Assume \(\mathbf x\mid c\sim\mathcal N(\boldsymbol\mu_c,\boldsymbol\Sigma)\)
@@ -74,10 +78,12 @@ on all parameters yields a finite solution.
 
 % Linear Classification, slides 26 and 39--41. Exercise 5 solutions, problem 5.
 \textbf{Multiclass logistic regression.}
-Use logits \(z_{ic}=\mathbf w_c^\top\mathbf x_i\),
-probabilities \(p_{ic}=e^{z_{ic}}/\sum_j e^{z_{ij}}\), and
-one-hot targets \(y_{ic}=I(y_i=c)\). Minimize
-\(-\sum_i\sum_c y_{ic}\log p_{ic}\).
+Use logits \(z_{ic}=\mathbf w_c^\top\mathbf x_i\) and
+one-hot targets \(y_{ic}=I(y_i=c)\). Minimize the cross-entropy:
+\[
+  p_{ic}=\frac{e^{z_{ic}}}{\sum_j e^{z_{ij}}},\qquad
+  \boxed{E(\mathbf W)=-\sum_i\sum_c y_{ic}\log p_{ic}.}
+\]
 Adding any common shift to a sample's logits leaves its probabilities
 unchanged, so subtract the maximum logit before exponentiating.
 With two classes, \(p_{i1}=\sigma(z_{i1}-z_{i0})\).

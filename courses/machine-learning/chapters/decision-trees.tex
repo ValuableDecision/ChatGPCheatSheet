@@ -10,8 +10,16 @@ Binary threshold tests \(x_j\le a\) partition numeric feature space
 into axis-aligned regions. Categorical features can use equality or
 subset tests. Route \(x\) to its leaf \(R\), with \(n_R\) training
 points and class counts \(n_{c,R}\). Estimate
-\(\widehat p(y=c\mid R)=n_{c,R}/n_R\) and predict the majority
-class. For regression, use the leaf mean and squared-error impurity.
+the class distribution and predict the majority label:
+\[
+  p(y=c\mid R)=\frac{n_{c,R}}{n_R},\qquad
+  \widehat y\in\operatorname*{arg\,max}_c n_{c,R}.
+\]
+For regression, use the leaf mean and mean-squared-error impurity:
+\[
+  \widehat y_R=\frac{1}{n_R}\sum_{i\in R}y_i,\qquad
+  i_{\mathrm{MSE}}(R)=\frac{1}{n_R}\sum_{i\in R}(y_i-\widehat y_R)^2 .
+\]
 Threshold partitions depend on the order of values within each
 feature. Identical feature vectors always reach the same leaf.
 
@@ -20,12 +28,13 @@ feature. Identical feature vectors always reach the same leaf.
 splits \(s\) that create nonempty children \(t_L,t_R\).
 Let \(\pi_c\) be the class fraction at the node.
 \[
-\begin{aligned}
- i_E(t)&=1-\max_c\pi_c,
- &i_H(t)&=-\sum_c\pi_c\log_2\pi_c,\qquad
- i_G(t)=1-\sum_c\pi_c^2,\\
- \Delta i(s,t)&=i(t)-\frac{n_L}{n_t}i(t_L)-\frac{n_R}{n_t}i(t_R).
-\end{aligned}
+  \begin{array}{@{}ll@{}}
+    \text{Misclassification} & i_E(t)=1-\max_c\pi_c\\
+    \text{Entropy} & i_H(t)=-\sum_c\pi_c\log_2\pi_c\\
+    \text{Gini impurity} & i_G(t)=1-\sum_c\pi_c^2
+  \end{array}
+  \qquad
+  \boxed{\Delta i(s,t)=i(t)-\frac{n_L}{n_t}i(t_L)-\frac{n_R}{n_t}i(t_R).}
 \]
 Use \(0\log 0=0\). Choose the largest impurity reduction (information
 gain for entropy). Recompute class fractions separately in each

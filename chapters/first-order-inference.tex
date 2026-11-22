@@ -13,17 +13,31 @@ replaced by term \(t\) at its free occurrences. Rename bound variables
 as needed to avoid variable capture.
 
 \textbf{Universal instantiation (UI).}
-From \(\forall x\,P(x)\), infer \(P(t)\) for any ground term \(t\).
-Adding instances preserves equivalence. If the domain is explicitly
-exhausted by \(A_1,\ldots,A_n\), expand \(\forall x\,P(x)\) as
-\(\bigwedge_{i=1}^n P(A_i)\) and \(\exists x\,P(x)\) as
-\(\bigvee_{i=1}^n P(A_i)\). Named constants alone do not assert domain
-exhaustion.
+For any ground term \(g\), apply the rule
+\[
+  \boxed{\frac{\forall v\,\alpha}
+    {\operatorname{Subst}(\{v/g\},\alpha)}} .
+\]
+Adding instances preserves equivalence. If \(A_1,\ldots,A_n\)
+explicitly exhaust the domain, use the expansions below.
+\[
+  \begin{aligned}
+    \forall x\,P(x) &\equiv \bigwedge_{i=1}^n P(A_i),\\
+    \exists x\,P(x) &\equiv \bigvee_{i=1}^n P(A_i).
+  \end{aligned}
+\]
+Named constants alone do not assert domain exhaustion.
 
 \textbf{Existential instantiation (EI).}
-Replace a standalone \(\exists x\,P(x)\) by \(P(C)\), with \(C\) a
-fresh Skolem constant used consistently for that witness. This
-replacement preserves satisfiability in the extended language.
+For a standalone existential sentence, replace the quantified
+formula as shown below, with \(k\) a fresh Skolem constant used
+consistently for that witness.
+\[
+  \boxed{\exists v\,\alpha \quad\leadsto\quad
+    \operatorname{Subst}(\{v/k\},\alpha)}
+    \qquad\text{(equisatisfiable)}.
+\]
+This replacement preserves satisfiability in the extended language.
 Existentials under universal quantifiers may need Skolem functions.
 
 % Lecture 8, slides 8--11.
@@ -42,7 +56,10 @@ non-entailed query may leave the search running indefinitely.
 % Lecture 8, slides 15--17, 19 and 57.
 \textbf{Unification.}
 \(\operatorname{Unify}(p,q)\) seeks a substitution \(\theta\) for
-which \(\operatorname{Subst}(\theta,p)=\operatorname{Subst}(\theta,q)\).
+which the resulting expressions match.
+\[
+  \operatorname{Subst}(\theta,p)=\operatorname{Subst}(\theta,q).
+\]
 Standardize variables apart across separately quantified premises.
 Match predicate and function symbols and their arities, then match
 their corresponding arguments. Apply each binding consistently to
@@ -103,7 +120,10 @@ repeated subgoals.
   \item Skolemize each \(\exists y\) with a fresh symbol applied to its
         enclosing universally quantified variables. Use a constant
         when there are none. For example,
-        \(\forall x\,\exists y\,R(x,y)\) becomes \(\forall x\,R(x,F(x))\).
+        \[
+          \forall x\,\exists y\,R(x,y) \quad\leadsto\quad
+          \forall x\,R(x,F(x)).
+        \]
   \item Drop explicit universal quantifiers and distribute \(\lor\)
         over \(\land\). Split the result into clauses with implicit
         universal closure.

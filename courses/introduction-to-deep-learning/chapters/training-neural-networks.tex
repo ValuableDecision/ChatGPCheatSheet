@@ -4,38 +4,63 @@
 \section{Lecture 6: Training neural networks}
 
 % Lecture 6, slides 9--16 and 66.
-\textbf{Learning-rate schedules.} Use the epoch or update index \(t\)
-consistently. Inverse-time decay uses \(\alpha_t=\alpha_0/(1+kt)\)
-for \(k\ge0\). Exponential decay uses \(\alpha_t=\alpha_0\gamma^t\)
-for \(0<\gamma<1\). Step decay multiplies the rate by \(\gamma\)
-at scheduled boundaries. Warmup begins with smaller steps,
-increases to the intended rate, then hands over to the decay schedule.
-If gradients explode, norm clipping caps their magnitude at \(c>0\).
+\subsection{Learning rates and gradient clipping}
+Use the epoch or update index \(t\) consistently.
 \[
-  \boxed{g_{\mathrm{clip}}=g\min(1,c/\|g\|_2)
-    \quad\text{for } g\ne 0,\qquad 0\mapsto 0.}
+  \begin{array}{l|l|l}
+    \text{Schedule} & \alpha_t & \text{Parameter}\\ \hline
+    \text{Inverse-time decay} & \alpha_0/(1+kt) & k\ge0\\
+    \text{Exponential decay} & \alpha_0\gamma^t & 0<\gamma<1\\
+    \text{Step decay} & \alpha_0\gamma^{\lfloor t/T\rfloor}
+      & 0<\gamma<1,\ T\text{ steps per interval}
+  \end{array}
+\]
+Warmup starts with smaller steps, increases to the intended
+rate, then hands over to the decay schedule.
+
+\textbf{Norm clipping.} If gradients explode, cap their magnitude
+at \(c>0\).
+\[
+  \boxed{g_{\mathrm{clip}}=
+  \begin{cases}
+    \dfrac{c}{\|g\|_2}\,g,&\|g\|_2>c,\\
+    g,&\|g\|_2\le c.
+  \end{cases}}
 \]
 This preserves direction and bounds a plain SGD step by \(\alpha c\).
 
 % Lecture 6, slides 19--26 and 34--42. Tutorial 6, slides 14 and 16--17.
-\textbf{Selection and evaluation.} Fit weights on the training split.
-Use validation to select architecture, learning rate, batch size,
-regularization, and training duration. Evaluate the selected procedure
-on the untouched test set. In \(K\)-fold cross-validation, train a fresh
-model \(K\) times, each time holding out a different fold, and average
-the validation scores. Keep the final test set outside these folds.
-Grid search enumerates combinations and random search samples
-configurations from specified ranges. Start with a coarse search
+\subsection{Selection and evaluation}
+\begin{center}
+\begin{tabular}{@{}lp{0.72\linewidth}@{}}
+  \textbf{Split} & \textbf{Use}\\ \hline
+  Train & Fit the model parameters.\\
+  Validation & Select architecture, learning rate, batch size,
+    regularization strength, and training duration.\\
+  Test & Evaluate the selected procedure on untouched data.\\
+\end{tabular}
+\end{center}
+In \(K\)-fold cross-validation, fit a fresh model for each held-out
+fold \(j\) and average the held-out scores \(s_j\) as
+\(\tfrac1K\sum_{j=1}^K s_j\). Keep the final test set outside these
+folds. Grid search enumerates combinations and random search samples
+configurations within specified ranges. Start with a coarse search
 and refine around promising settings.
 
 % Lecture 6, slides 27--34 and 50--67. Tutorial 6, slides 8 and 15.
-\textbf{Read the learning curves.}
-Low training loss with worsening validation loss indicates overfitting.
-Smaller models, more data or augmentation, and stronger regularization
-can help. If both losses are high, check optimization and implementation
-first, then consider a longer run or larger model.
-Unexpectedly better validation than training performance warrants
-checking augmentation, evaluation settings, and comparability of metrics.
+\subsection{Learning curves and debugging}
+\begin{center}
+\begin{tabular}{@{}p{0.4\linewidth}p{0.53\linewidth}@{}}
+  \textbf{Observation} & \textbf{Next check or adjustment}\\ \hline
+  Low training loss, worsening validation loss &
+    Overfitting. Try a smaller model, stronger regularization,
+    more data, or augmentation.\\
+  Both losses high & Check optimization and implementation first.
+    Then consider longer training or a larger model.\\
+  Validation unexpectedly better than training &
+    Check augmentation, evaluation settings, and comparability of metrics.\\
+\end{tabular}
+\end{center}
 
 \textbf{Debugging sequence.} Inspect inputs, labels, and transformations.
 Uniform predictions in \(K\)-class cross-entropy give initial loss

@@ -14,10 +14,14 @@ The KB receives declaratively supplied facts and rules, percepts, and inferred s
 \textbf{Wumpus World.}
 The grid is partially observable, deterministic, sequential, static,
 discrete, and single-agent. Write \(P_{x,y}\) for a pit in \([x,y]\) and
-\(B_{x,y}\) for a breeze there. Encode the world rule
-\(B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})\) and the observed
-percept \(\neg B_{1,1}\) in the KB. Together they entail
-\(\neg P_{1,2}\land\neg P_{2,1}\).
+\(B_{x,y}\) for a breeze there. Put the world rule and the observed
+percept \(\neg B_{1,1}\) in the KB to infer the absence of adjacent pits.
+\[
+  \bigl(B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})\bigr)
+  \land \neg B_{1,1}
+  \quad\models\quad
+  \neg P_{1,2}\land\neg P_{2,1}.
+\]
 
 \subsection{Propositional logic and entailment}
 
@@ -48,10 +52,12 @@ Let \(M(\alpha)\) be the set of satisfying models and \(M(KB)\) the
 models satisfying every KB sentence. Identify a finite KB with the
 conjunction of its sentences.
 \[
-  \boxed{KB\models\alpha
-    \quad\Longleftrightarrow\quad M(KB)\subseteq M(\alpha)
-    \quad\Longleftrightarrow\quad KB\land\neg\alpha
-      \text{ is unsatisfiable}}
+  \boxed{\begin{aligned}
+    KB\models\alpha
+      &\quad\Longleftrightarrow\quad M(KB)\subseteq M(\alpha)\\
+      &\quad\Longleftrightarrow\quad
+        KB\land\neg\alpha\text{ is unsatisfiable}
+  \end{aligned}}
 \]
 \end{definition}
 
@@ -60,12 +66,20 @@ has no models and entails every sentence. The implication
 \(KB\Rightarrow\alpha\) is a sentence and is valid exactly when \(KB\models\alpha\).
 
 \textbf{Validity, satisfiability, and equivalence.}
-\(\alpha\) is valid if true in all models (\(\alpha\equiv\mathrm{True}\)),
-satisfiable if true in at least one, and unsatisfiable if true in none
-(\(\alpha\equiv\mathrm{False}\)). Validity of \(\alpha\) is equivalent to
-unsatisfiability of \(\neg\alpha\).
-Logical equivalence \(\alpha\equiv\beta\) means \(M(\alpha)=M(\beta)\),
-or mutual entailment.
+Validity requires truth in every model. Satisfiability requires at
+least one model in which the sentence is true.
+Let \(\mathcal M\) denote all models for the vocabulary under consideration.
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Property} & \textbf{Condition} \\
+    \hline
+    \(\alpha\) valid & \(M(\alpha)=\mathcal M\), equivalently \(\alpha\equiv\mathrm{True}\) \\
+    \(\alpha\) satisfiable & \(M(\alpha)\ne\varnothing\) \\
+    \(\alpha\) unsatisfiable & \(M(\alpha)=\varnothing\), equivalently \(\alpha\equiv\mathrm{False}\) \\
+    \(\alpha\equiv\beta\) & \(M(\alpha)=M(\beta)\), equivalently mutual entailment
+  \end{tabular}
+\end{center}
+Validity of \(\alpha\) is equivalent to unsatisfiability of \(\neg\alpha\).
 
 % Lecture 6, slides 28--29.
 \textbf{Inference by enumeration.}
@@ -80,8 +94,14 @@ total length \(L\). Propositional entailment is co-NP-complete.
 % Lecture 6, slides 35--41 and 45. Exercise 4, problem 4.5.
 \textbf{Derivability.}
 \(KB\vdash\alpha\) means that the chosen procedure derives \(\alpha\).
-Soundness requires \(KB\vdash\alpha\) only if \(KB\models\alpha\).
-Completeness requires \(KB\vdash\alpha\) whenever \(KB\models\alpha\).
+A sound procedure derives only entailed sentences. A complete
+procedure can derive every entailed sentence.
+\[
+  \begin{aligned}
+    \text{Soundness:}\qquad & KB\vdash\alpha \implies KB\models\alpha,\\
+    \text{Completeness:}\qquad & KB\models\alpha \implies KB\vdash\alpha.
+  \end{aligned}
+\]
 A proof repeatedly applies rules to known sentences and adds their
 conclusions until it derives the query.
 \[
@@ -94,20 +114,29 @@ conclusions until it derives the query.
 \textbf{Rewriting.} Equivalences can replace subformulas in either direction.
 Both \(\land\) and \(\lor\) are associative, commutative, and idempotent.
 \[
-  \begin{aligned}
-    \alpha\Rightarrow\beta
-      &\equiv \neg\alpha\lor\beta
-       \equiv \neg\beta\Rightarrow\neg\alpha
-      & \alpha\Leftrightarrow\beta
-      &\equiv(\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha)\\
-    \neg(\alpha\land\beta)&\equiv\neg\alpha\lor\neg\beta
-      &\neg(\alpha\lor\beta)&\equiv\neg\alpha\land\neg\beta\\
-    \alpha\lor(\beta\land\gamma)&\equiv(\alpha\lor\beta)\land(\alpha\lor\gamma)
-      &\alpha\land(\beta\lor\gamma)&\equiv(\alpha\land\beta)\lor(\alpha\land\gamma)\\
-    \neg\neg\alpha&\equiv\alpha
-      &\alpha\lor\neg\alpha&\equiv\mathrm{True},
-      \quad\alpha\land\neg\alpha\equiv\mathrm{False}
-  \end{aligned}
+  \begin{array}{@{}l@{\qquad}l@{}}
+    \text{Implication}
+      & (\alpha\Rightarrow\beta)\equiv(\neg\alpha\lor\beta)\\
+    \text{Contraposition}
+      & (\alpha\Rightarrow\beta)\equiv(\neg\beta\Rightarrow\neg\alpha)\\
+    \text{Biconditional}
+      & (\alpha\Leftrightarrow\beta)
+        \equiv(\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha)\\
+    \text{De Morgan}
+      & \neg(\alpha\land\beta)\equiv\neg\alpha\lor\neg\beta\\
+      & \neg(\alpha\lor\beta)\equiv\neg\alpha\land\neg\beta\\
+    \text{Distributivity}
+      & \alpha\lor(\beta\land\gamma)
+        \equiv(\alpha\lor\beta)\land(\alpha\lor\gamma)\\
+      & \alpha\land(\beta\lor\gamma)
+        \equiv(\alpha\land\beta)\lor(\alpha\land\gamma)\\
+    \text{Double negation}
+      & \neg\neg\alpha\equiv\alpha\\
+    \text{Excluded middle}
+      & \alpha\lor\neg\alpha\equiv\mathrm{True}\\
+    \text{Contradiction}
+      & \alpha\land\neg\alpha\equiv\mathrm{False}
+  \end{array}
 \]
 
 \subsection{CNF and resolution}

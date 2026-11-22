@@ -18,15 +18,21 @@ variance reduces the standard deviation by a factor \(1/\sqrt m\).
 Too large a step may oscillate or diverge. Too small a step may
 converge slowly. Convex objectives have no spurious local minima,
 while neural-network objectives are typically nonconvex.
-The Robbins--Monro step-size conditions are
-\(\sum_k\alpha_k=\infty\) and \(\sum_k\alpha_k^2<\infty\) for
-\(\alpha_k>0\), as with \(\alpha_k=a/k\) for \(k\ge 1\).
+The Robbins--Monro step-size conditions, satisfied for example by
+\(\alpha_k=a/k\) with \(a>0\) and \(k\ge1\), are
+\[
+  \alpha_k>0,\qquad \sum_k\alpha_k=\infty,\qquad
+  \sum_k\alpha_k^2<\infty.
+\]
 Convergence also depends on the objective and noise assumptions.
 
 \textbf{Gradient accumulation.} Split a batch into microbatches
 and keep parameters fixed while accumulating their gradients.
-If each microbatch reports a mean gradient, weight it by its fraction
-of the full batch size. Update once after completing the accumulation.
+If microbatch \(B_j\) reports the mean gradient \(g_j\), use
+\[
+  g=\frac{\sum_j |B_j|g_j}{\sum_j|B_j|}.
+\]
+Update once after completing the accumulation.
 This reduces activation memory and matches a step on the unsplit
 batch when examples are processed independently.
 
@@ -39,15 +45,21 @@ denominator, and let moving-average rates
 zero. Products, square roots, and divisions in adaptive updates
 are elementwise.
 
-\textbf{Momentum.} \(v_{k+1}=\beta v_k-\alpha g_k\),
-\(\theta_{k+1}=\theta_k+v_{k+1}\). The velocity adds past steps,
-accelerating persistent directions and damping zigzagging.
+\textbf{Momentum.} The velocity adds past steps, accelerating
+persistent directions and damping zigzagging.
+\[
+  v_{k+1}=\beta v_k-\alpha g_k,\qquad
+  \theta_{k+1}=\theta_k+v_{k+1}.
+\]
 Nesterov evaluates the gradient at the look-ahead position
 \(\theta_k+\beta v_k\) before computing the new velocity.
 
-\textbf{RMSProp.} \(s_{k+1}=\beta s_k+(1-\beta)g_k^{\odot 2}\).
-Subtract \(\alpha g_k/(\sqrt{s_{k+1}}+\epsilon)\) from \(\theta_k\).
-The running mean of squared gradients scales each coordinate's step.
+\textbf{RMSProp.} The running mean of squared gradients scales each
+coordinate's step.
+\[
+  s_{k+1}=\beta s_k+(1-\beta)g_k^{\odot2},\qquad
+  \theta_{k+1}=\theta_k-\alpha\frac{g_k}{\sqrt{s_{k+1}}+\epsilon}.
+\]
 
 \textbf{Adam.} Combine an exponentially weighted mean \(m\) and
 mean square \(s\). From zero initial states, correct the early bias
@@ -64,24 +76,33 @@ in both.
 \]
 \textbf{AdamW} computes the moments from the data-loss gradient and
 decouples weight decay from adaptive scaling. With decay coefficient
-\(\lambda\ge0\), the update multiplies the old weights by
-\(1-\alpha\lambda\) and subtracts the Adam step.
+\(\lambda\ge0\), shrink the old weights and subtract the Adam step.
+\[
+  \theta_{k+1}=(1-\alpha\lambda)\theta_k
+    -\alpha\frac{\hat m_{k+1}}{\sqrt{\hat s_{k+1}}+\epsilon}.
+\]
 
 % Lecture 5, slides 55--67.
 \subsection{Curvature-based optimization}
-For the scalar objective \(L\), the Hessian \(H=\nabla^2 L\) models
-local curvature. Newton's method solves
-\(H_kp_k=-\nabla L(\theta_k)\), then sets
-\(\theta_{k+1}=\theta_k+p_k\). The local quadratic has a unique
-minimum if \(H_k\) is positive definite. A dense Hessian requires
-quadratic storage in the parameter count. BFGS approximates
-inverse curvature using iterates and gradients. L-BFGS stores
-only a recent history of such differences.
+For scalar objective \(L\), the Hessian \(H=\nabla^2 L\) models local
+curvature. \textbf{Newton's method} takes the step
+\[
+  H_kp_k=-\nabla L(\theta_k),\qquad \theta_{k+1}=\theta_k+p_k .
+\]
+The local quadratic has a unique minimum if \(H_k\) is positive
+definite. A dense Hessian requires quadratic storage in the parameter
+count. BFGS approximates inverse curvature using iterates and gradients.
+L-BFGS stores only a recent history of such differences.
 
 For nonlinear least squares \(L(\theta)=\frac12\|r(\theta)\|_2^2\),
-with residual Jacobian \(J\), Gauss--Newton uses
-\(H\approx J^\top J\), dropping the residual-weighted second
-derivatives. Solve \(J^\top Jp=-J^\top r\). Levenberg damping adds
-\(\lambda I\) to the left-hand matrix. The diagonal-scaled
-Levenberg--Marquardt form adds
-\(\lambda\operatorname{diag}(J^\top J)\).
+with residual Jacobian \(J\), Gauss--Newton drops the residual-weighted
+second derivatives, approximating \(H\) by \(J^\top J\).
+Solve \(A p=-J^\top r\) with the corresponding matrix.
+\[
+  \begin{array}{l|l}
+    \text{Method} & A\\ \hline
+    \text{Gauss--Newton} & J^\top J\\
+    \text{Levenberg} & J^\top J+\lambda I\\
+    \text{Levenberg--Marquardt} & J^\top J+\lambda\operatorname{diag}(J^\top J)
+  \end{array}
+\]

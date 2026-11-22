@@ -5,10 +5,14 @@
 
 % Deep Learning I slides 3--15.
 \textbf{Feed-forward networks.} A multilayer perceptron learns
-feature maps jointly with the predictor. With column vectors,
-take \(h_0=x\), \(a_\ell=W_\ell h_{\ell-1}+b_\ell\), and
-\(h_\ell=\sigma_\ell(a_\ell)\). Each output dimension needs one
-row of \(W_\ell\). Composing affine maps with identity
+feature maps jointly with the predictor. Number layers from \(0\)
+as in the slides and set \(\mathbf h_{-1}=\mathbf x\).
+\[
+  \mathbf a_\ell=\mathbf W_\ell\mathbf h_{\ell-1}+\mathbf b_\ell,\qquad
+  \mathbf h_\ell=\sigma_\ell(\mathbf a_\ell),\qquad \ell=0,\ldots,L .
+\]
+Each output dimension needs one row of \(\mathbf W_\ell\).
+Composing affine maps with identity
 activations gives a single affine map. Nonlinear hidden
 activations such as ReLU, sigmoid, or \(\tanh\) allow nonlinear
 decision boundaries. Most hidden activations act elementwise.
@@ -22,26 +26,26 @@ guarantee. Additional layers can represent some functions more
 compactly than an equally expressive shallow network.
 
 % Deep Learning I slides 17--22; Exercise Sheet 07, Problems 3--4.
-\textbf{Output and loss.} For a logit \(a\),
-\(\operatorname{sigmoid}(a)=(1+e^{-a})^{-1}\). For a vector
-\(a\), \(\operatorname{softmax}(a)_i=e^{a_i}/\sum_j e^{a_j}\).
-Use the observation model to derive the per-example negative
-log-likelihood:
+\textbf{Output and loss.} Use the observation model to derive the
+per-example negative log-likelihood. A sigmoid maps one logit to a
+binary probability, and softmax normalizes logits over several classes.
 \[
-\begin{array}{l|l|l}
- \text{Observation} & \text{Output} & \text{Loss, up to constants}\\ \hline
- \text{Bernoulli} & p=\operatorname{sigmoid}(a)
-    & -y\log p-(1-y)\log(1-p)\\
- \text{Categorical} & p=\operatorname{softmax}(a)
-    & -\sum_i y_i\log p_i\quad(y\text{ one-hot})\\
- \text{Gaussian, fixed }\sigma^2 & \widehat y=a
-    & (y-\widehat y)^2/(2\sigma^2)
-\end{array}
+  \begin{array}{@{}l|ll@{}}
+    \text{Observation} & \text{Output} & \text{Loss, up to constants}\\ \hline
+    \text{Bernoulli} & p=(1+e^{-a})^{-1}
+      & -y\log p-(1-y)\log(1-p)\\
+    \text{Categorical} & p_i=e^{a_i}/\sum_j e^{a_j}
+      & -\sum_i y_i\log p_i\quad(\mathbf y\text{ one-hot})\\
+    \text{Gaussian, fixed }\sigma^2 & \widehat y=a
+      & (y-\widehat y)^2/(2\sigma^2)
+  \end{array}
 \]
-To compute log-softmax, use
-\(\log p_i=a_i-\operatorname{LSE}(a)\) with
-\(\operatorname{LSE}(a)=m+\log\sum_j e^{a_j-m}\) and
-\(m=\max_j a_j\). The largest exponential in the shifted sum is
+To compute log-softmax stably, set \(m=\max_j a_j\):
+\[
+  \log p_i=a_i-\operatorname{LSE}(\mathbf a),\qquad
+  \operatorname{LSE}(\mathbf a)=m+\log\sum_j e^{a_j-m}.
+\]
+The largest exponential in the shifted sum is
 one. Aggregate example losses by a sum or mean consistently.
 
 % Deep Learning I slides 24--38 and 40--46; Exercise Sheet 07, Problems 1--2.
@@ -51,13 +55,18 @@ and traverse the graph in reverse topological order. For
 \(v=f(u)\) and column adjoints \(\overline v=\nabla_v E\),
 add \(J_{v,u}^{\top}\overline v\) to \(\overline u\). At a shared
 input, add all downstream contributions. Compute these products
-directly to avoid materializing full Jacobians. For example, for
-\(a=Wh+b\) and \(z=\sigma(a)\) with elementwise \(\sigma\),
+directly to avoid materializing full Jacobians. For layer \(\ell\)
+with elementwise activation,
 \[
- \overline a=\overline z\odot\sigma'(a),\qquad
- \nabla_WE=\overline a h^\top,\qquad
- \overline b=\overline a,\qquad
- \overline h=W^\top\overline a .
+  \begin{aligned}
+    \overline{\mathbf a}_\ell
+       &=\overline{\mathbf h}_\ell\odot\sigma'_\ell(\mathbf a_\ell),
+    &\nabla_{\mathbf W_\ell} E
+       &=\overline{\mathbf a}_\ell\mathbf h_{\ell-1}^\top,\\
+    \overline{\mathbf b}_\ell&=\overline{\mathbf a}_\ell,
+    &\overline{\mathbf h}_{\ell-1}
+       &=\mathbf W_\ell^\top\overline{\mathbf a}_\ell .
+  \end{aligned}
 \]
 For a batch, aggregate the parameter gradients over examples
 with the same reduction as the loss. Backpropagation computes

@@ -71,8 +71,13 @@ singleton domain does not trigger further propagation by itself.
 \textbf{Arc consistency.} The directed arc \((X_i,X_j)\) is consistent
 if every \(x\in D_i\) has at least one supporting \(y\in D_j\) that
 satisfies the constraint between the pair. Revising \((X_i,X_j)\)
-therefore prunes \(D_i\). A CSP is arc-consistent when all directed arcs
-are consistent.
+therefore prunes \(D_i\). Write \(R_{ij}\) for the allowed pairs in
+the order \((X_i,X_j)\).
+\[
+  \boxed{D_i\gets
+    \{x\in D_i\mid \exists y\in D_j\colon (x,y)\in R_{ij}\}}.
+\]
+A CSP is arc-consistent when all directed arcs are consistent.
 
 \textbf{AC-3.} Reject any initial empty domain. For preprocessing, start
 with both directions of every constrained pair. Pop \((X_i,X_j)\) and

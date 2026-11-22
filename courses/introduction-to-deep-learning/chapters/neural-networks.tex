@@ -8,11 +8,11 @@
 % Lecture 3, slides 7--28 and 34--44.
 \textbf{Affine layers and activations.}
 Set \(h^{(0)}=x\). With \(h^{(\ell)}\in\mathbb R^{d_\ell}\), layer
-\(\ell\) has \(W^{(\ell)}\in\mathbb R^{d_\ell\times d_{\ell-1}}\) and
-\(b^{(\ell)}\in\mathbb R^{d_\ell}\) and computes
+\(\ell\) has \(W_\ell\in\mathbb R^{d_\ell\times d_{\ell-1}}\) and
+\(b_\ell\in\mathbb R^{d_\ell}\) and computes
 \[
-  s^{(\ell)}=W^{(\ell)}h^{(\ell-1)}+b^{(\ell)},\qquad
-  h^{(\ell)}=A^{(\ell)}(s^{(\ell)}).
+  s^{(\ell)}=W_\ell h^{(\ell-1)}+b_\ell,\qquad
+  h^{(\ell)}=A_\ell(s^{(\ell)}).
 \]
 Width counts units per layer, and depth counts layers. Affine
 layers composed without nonlinearities collapse to one affine map.
@@ -45,20 +45,29 @@ for \(z>0\) and \(A(z)=a(e^z-1)\) otherwise.
 % Lecture 3, slides 45--52. Exercise 2 solutions, task 5, pp. 5--6.
 % Tutorial 6, slides 12--13.
 \textbf{Output and loss.}
-For regression, use continuous outputs and, e.g., average absolute
-error \(\frac1n\sum_i\|\hat y_i-y_i\|_1\) or average squared error
-\(\frac1n\sum_i\|\hat y_i-y_i\|_2^2\). For binary classification, use
-one sigmoid logit with BCE. For mutually exclusive classes with
-logits \(z\in\mathbb R^K\), use softmax and categorical cross-entropy.
+For scalar or vector regression targets, two common losses are
 \[
-  p_j=\softmax(z)_j=\frac{e^{z_j}}{\sum_{k=1}^K e^{z_k}},
-  \qquad \boxed{L_i=-\sum_j y_{ij}\log p_{ij}=-\log p_{i,c_i}}
-  \quad\text{for one-hot class }c_i .
+  L_{\ell_1}=\frac1n\sum_i\|\hat y_i-y_i\|_1,\qquad
+  L_{\ell_2}=\frac1n\sum_i\|\hat y_i-y_i\|_2^2.
 \]
-Shift all logits by the same constant, typically \(-\max_j z_j\),
-before exponentiating to avoid overflow. Softmax preserves the
-ranking of logits. Its Jacobian has diagonal entries \(p_i(1-p_i)\)
-and off-diagonal entries \(-p_ip_j\). In vector form,
-\(J_{\softmax}=\operatorname{diag}(p)-pp^\top\), which gives
-\(\boxed{\nabla_z L=p-y}\) for one example with \(\sum_j y_j=1\).
+Use one sigmoid logit with BCE for binary classification. For one
+sample with mutually exclusive classes, logits \(z\in\mathbb R^K\),
+and one-hot target \(y\) with true class \(c\), use
+\[
+  \begin{aligned}
+    \hat y_j=\softmax(z)_j&=\frac{e^{z_j}}{\sum_{k=1}^K e^{z_k}},\\
+    L&=-\sum_j y_j\log\hat y_j=-\log\hat y_c.
+  \end{aligned}
+\]
+Subtract \(\max_j z_j\) from all logits before exponentiating to avoid
+overflow. Softmax preserves their ranking. For \(\sum_j y_j=1\),
+\[
+  \begin{aligned}
+    \frac{\partial\hat y_i}{\partial z_j}
+      &=\hat y_i(\mathbf{1}_{i=j}-\hat y_j),\\
+    J_{\softmax}
+      &=\operatorname{diag}(\hat y)-\hat y\hat y^\top,
+      &\boxed{\nabla_z L=\hat y-y}.
+  \end{aligned}
+\]
 Average across samples if the loss uses a mean reduction.

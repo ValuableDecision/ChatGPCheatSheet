@@ -10,9 +10,12 @@
 % Lecture 2, slides 4 and 11--15.
 An \textbf{agent} perceives its environment through sensors and acts
 through actuators. A percept \(p_t\) is the input at time \(t\).
-The \textbf{percept sequence} \(p_{1:t}=(p_1,\dots,p_t)\) is the
-complete percept history. The \textbf{agent function} maps each
-history to an action: \(f(p_{1:t})=a_t\).
+The \textbf{percept sequence} \(p_{1:t}\) is the complete percept
+history. The \textbf{agent function} \(f\) maps each history to an action.
+\[
+  p_{1:t}=(p_1,\dots,p_t),\qquad
+  \boxed{a_t=f(p_{1:t})}.
+\]
 The \textbf{agent program} implements this mapping. A lookup table
 already has \(|\mathcal P|^t\) rows for sequences of length \(t\)
 over a finite percept set \(\mathcal P\).

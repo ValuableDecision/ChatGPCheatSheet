@@ -10,12 +10,19 @@ its points. A function \(f\) on a convex domain is convex iff
   f((1-t)\mathbf x+t\mathbf y)\le
   (1-t)f(\mathbf x)+t f(\mathbf y),\qquad 0\le t\le1 .
 \]
-For differentiable \(f\), equivalently every tangent plane is a global
-lower bound:
-\(f(\mathbf y)\ge f(\mathbf x)+\nabla f(\mathbf x)^\top(\mathbf y-\mathbf x)\).
-For twice differentiable \(f\) on an open convex domain, equivalently
-\(\nabla^2 f(\mathbf x)\succeq0\) everywhere. To disprove convexity, find
-a violating segment or a point and direction of negative curvature.
+On an open convex domain, the following characterizations also apply:
+\[
+  \begin{array}{@{}ll@{}}
+    f\text{ differentiable} &
+      f(\mathbf y)\ge f(\mathbf x)+
+        \nabla f(\mathbf x)^\top(\mathbf y-\mathbf x)
+      \quad\text{for all }\mathbf x,\mathbf y\\
+    f\text{ twice differentiable} &
+      \nabla^2 f(\mathbf x)\succeq0\quad\text{for all }\mathbf x
+  \end{array}
+\]
+To disprove convexity, find a violating segment or a point and direction
+of negative curvature.
 For convex \(f\), every local minimum on a convex domain is global.
 An unconstrained differentiable interior optimum is stationary.
 Conversely, a stationary point of a convex function is a global
@@ -43,8 +50,12 @@ Thus \(0<\tau<2/\lambda_{\max}(\mathbf H)\) contracts all directions.
 % Optimization, slide 18. The slide's strict chord inequality alone
 % does not imply strong convexity; the rate requires a uniform modulus.
 For \(L\)-smooth, \(\mu\)-strongly convex \(f\) on \(\mathbb R^d\), a step
-\(\tau=1/L\) gives geometric decrease of the objective gap with factor
-\(1-\mu/L\). Smoothness means the gradient is \(L\)-Lipschitz.
+\(\tau=1/L\) gives geometric decrease of the objective gap:
+\[
+  f(\boldsymbol\theta_k)-f^\ast
+  \le (1-\mu/L)^k\bigl(f(\boldsymbol\theta_0)-f^\ast\bigr).
+\]
+Smoothness means the gradient is \(L\)-Lipschitz.
 Strong convexity adds \(\tfrac{\mu}{2}\|\mathbf y-\mathbf x\|^2\) to the
 tangent lower bound, with \(\mu>0\).
 
@@ -69,11 +80,13 @@ and their squares. For \(t\ge1\), zero-initialized moments, and
 Squares, roots, and vector divisions are elementwise.
 
 % Optimization, slides 29--32.
-\textbf{Newton's method.} Minimize the local quadratic model by finding
-\(\boldsymbol\delta_t\) from
-\(\nabla^2 f(\boldsymbol\theta_t)\boldsymbol\delta_t
-=-\nabla f(\boldsymbol\theta_t)\), then add the step to
-\(\boldsymbol\theta_t\). Positive-definite curvature gives a unique
+\textbf{Newton's method.} Minimize the local quadratic model:
+\[
+  \nabla^2 f(\boldsymbol\theta_t)\boldsymbol\delta_t
+    =-\nabla f(\boldsymbol\theta_t),\qquad
+  \boldsymbol\theta_{t+1}=\boldsymbol\theta_t+\boldsymbol\delta_t .
+\]
+Positive-definite curvature gives a unique
 descent direction away from stationary points. Singular or indefinite
 curvature can require damping or another update.
 The dense Hessian has \(O(d^2)\) entries for \(d\) parameters.
@@ -81,9 +94,13 @@ The dense Hessian has \(O(d^2)\) entries for \(d\) parameters.
 % Optimization, slides 33--39. Exercise 6, problems 2 and 6.
 \textbf{Stochastic gradient descent.} For empirical mean loss
 \(f(\boldsymbol\theta)=\tfrac1N\sum_i L_i(\boldsymbol\theta)\),
-replace the full gradient by
-\(\tfrac1{|S|}\sum_{i\in S}\nabla L_i(\boldsymbol\theta)\)
-for a uniformly sampled mini-batch \(S\). This estimate is unbiased
+replace the full gradient by a uniformly sampled mini-batch estimate:
+\[
+  \widehat{\mathbf g}_t=\frac{1}{|S_t|}
+    \sum_{i\in S_t}\nabla L_i(\boldsymbol\theta_t),\qquad
+  \boldsymbol\theta_{t+1}=\boldsymbol\theta_t-\tau_t\widehat{\mathbf g}_t.
+\]
+This estimate is unbiased
 for the mean gradient at a fixed iterate under independent batch
 sampling. For a summed objective, multiply by \(N\).
 Add the gradient of a separate regularizer once per update.

@@ -12,12 +12,15 @@ A \textbf{heuristic} \(h(n)\) estimates the cheapest remaining cost
 \(h^*(n)\) from the node's state to a goal. Assume \(h(n)\ge 0\) and
 \(h(n)=0\) at goals. Use best-first search
 (Section~\ref{sec:best-first-search}) with these priorities.
-\[
-  \begin{array}{c|c|c}
-    \text{Uniform-cost} & \text{Greedy best-first} & \text{A*}\\
-    f(n)=g(n) & f(n)=h(n) & \boxed{f(n)=g(n)+h(n)}
-  \end{array}
-\]
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Strategy} & \textbf{Priority \(f(n)\)} \\
+    \hline
+    Uniform-cost & \(g(n)\) \\
+    Greedy best-first & \(h(n)\) \\
+    A* & \(\boxed{g(n)+h(n)}\)
+  \end{tabular}
+\end{center}
 Greedy best-first prioritizes apparent proximity to the goal and can
 return a costly path. Tree-like search can loop. Graph search is
 complete on a finite graph with duplicate handling and nonnegative
@@ -27,10 +30,14 @@ time and storage. A* with \(h=0\) reduces to UCS under the same tie rule.
 
 % Lecture 4, slides 15 and 22--27. Exercise 2b solutions, problems 2.5 and 2.7.
 \begin{definition}[Admissibility and consistency]
-A heuristic is \textbf{admissible} if \(h(n)\le h^*(n)\) for every node.
-It is \textbf{consistent} if, for every direct edge \(n\xrightarrow{a}n'\),
+A heuristic is \textbf{admissible} if the first inequality holds for
+every node. It is \textbf{consistent} if the second holds for every
+direct edge \(n\xrightarrow{a}n'\).
 \[
-    \boxed{h(n)\le c(n,a,n')+h(n').}
+  \boxed{\begin{aligned}
+    h(n)&\le h^*(n) && \text{(admissibility)}\\
+    h(n)&\le c(n,a,n')+h(n') && \text{(consistency)}
+  \end{aligned}}
 \]
 \end{definition}
 Consistency implies admissibility by summing the edge inequalities
@@ -69,9 +76,17 @@ the smallest \(f\) value that exceeded the previous threshold.
 original solutions at the same or lower cost. An optimal relaxed
 solution cost is then a lower bound on the true cost.
 For the unit-step 8-puzzle, ignoring the destination-blank restriction
-gives the sum of Manhattan distances of the numbered tiles, \(h_2\).
-Ignoring adjacency as well gives the number of misplaced numbered
-tiles, \(h_1\). Each legal move shifts one numbered tile by one square.
+gives \(h_2\). Ignoring adjacency as well gives \(h_1\).
+For numbered tile \(i\), write its current position as \((r_i,c_i)\)
+and its goal position as \((r_i^*,c_i^*)\).
+\[
+  \begin{aligned}
+    h_1(n)&=\#\{\text{misplaced numbered tiles}\},\\
+    h_2(n)&=\sum_{i=1}^{8}
+      \bigl(|r_i-r_i^*|+|c_i-c_i^*|\bigr).
+  \end{aligned}
+\]
+Each legal move shifts one numbered tile by one square.
 Since every misplaced tile contributes at least one to \(h_2\),
 \(h_2(n)\ge h_1(n)\) for every \(n\).
 
@@ -79,8 +94,10 @@ Since every misplaced tile contributes at least one to \(h_2\),
 \textbf{Metric lower bound.} Let \(d(x,y)\) be a distance satisfying
 the triangle inequality and let \(\lambda\ge0\) satisfy
 \(\lambda d(x,y)\le c(x,y)\) for every edge. For goal \(z\), the
-heuristic \(h(x)=\lambda d(x,z)\) is consistent, since
-\(h(x)\le\lambda d(x,y)+h(y)\le c(x,y)+h(y)\).
+heuristic \(h(x)=\lambda d(x,z)\) is consistent by the triangle inequality.
+\[
+  h(x)\le\lambda d(x,y)+h(y)\le c(x,y)+h(y).
+\]
 Match the units to the objective. With a known upper speed bound
 \(v_{\max}\), straight-line distance divided by \(v_{\max}\) is a
 time bound. For price, use a lower bound on price per unit of distance.

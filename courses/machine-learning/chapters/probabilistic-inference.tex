@@ -7,14 +7,15 @@
 \textbf{Likelihood, prior, and posterior.}
 For observations that are independent and identically distributed
 conditional on \(\theta\), the likelihood is
-\(p(D\mid\theta)=\prod_{n=1}^N p(x_n\mid\theta)\).
-Writing \(p(\theta)\) for the prior,
 \[
-  p(\theta\mid D)=\frac{p(D\mid\theta)p(\theta)}{p(D)},
-  \qquad p(D)=\int p(D\mid\vartheta)p(\vartheta)\,d\vartheta
+  p(D\mid\theta)=\prod_{n=1}^N p(x_n\mid\theta),\qquad
+  \boxed{p(\theta\mid D)=\frac{p(D\mid\theta)p(\theta)}{p(D)}}.
 \]
-with a sum for discrete parameters. The evidence \(p(D)\)
-normalizes the posterior. Regions with zero prior mass retain zero
+\(p(\theta)\) is the prior. The evidence \(p(D)\) normalizes the posterior:
+\[
+  p(D)=\int p(D\mid\vartheta)p(\vartheta)\,d\vartheta
+\]
+with a sum for discrete parameters. Regions with zero prior mass retain zero
 posterior mass. With positive likelihood and posterior on the
 candidate support,
 \[
@@ -36,21 +37,27 @@ in the same family. Match the unnormalized posterior kernel to
 a known density and read off its parameters. For example, complete
 the square for a Gaussian kernel or collect the powers and rate
 for a Gamma kernel.
-For Bernoulli data with \(s\) ones and \(f\) zeros and prior
-\(\theta\sim\mathrm{Beta}(a,b)\), \(a,b>0\),
+For Bernoulli data with \(n_T\) successes and \(n_H\) failures
+(\(\lvert T\rvert,\lvert H\rvert\) in the coin example), let
+\(\theta\sim\mathrm{Beta}(a,b)\), \(a,b>0\). Write
+\(a'=a+n_T\), \(b'=b+n_H\) and \(N=n_T+n_H>0\).
 \[
-   \theta\mid D\sim\mathrm{Beta}(a+s,b+f),\qquad
-   \mathbb E[\theta\mid D]=\frac{a+s}{a+b+s+f},\qquad
-   \widehat\theta_{\rm MAP}=\frac{a+s-1}{a+b+s+f-2}
-   \quad(a+s,b+f>1).
+  \begin{array}{@{}ll@{\qquad}ll@{}}
+    \text{Posterior} & \theta\mid D\sim\mathrm{Beta}(a',b')
+      & \text{Posterior mean} & \dfrac{a'}{a'+b'}\\
+    \text{MLE} & \widehat\theta_{\mathrm{MLE}}=\dfrac{n_T}{N}
+      & \text{MAP (interior)} &
+        \widehat\theta_{\mathrm{MAP}}=\dfrac{a'-1}{a'+b'-2}
+  \end{array}
 \]
-The likelihood mode is \(s/(s+f)\) for \(s+f>0\).
 The Beta posterior mean combines the prior mean and the observed
-fraction, weighted by \(a+b\) and \(s+f\). At other Beta shape
-parameters, analyze the boundary modes. In the Bernoulli setting
-Hoeffding gives
-\(\Pr(|\widehat\theta_{\rm MLE}-\theta|\ge\varepsilon)
-\le 2e^{-2N\varepsilon^2}\) for \(N=s+f\).
+fraction, weighted by \(a+b\) and \(N\). The displayed MAP requires
+\(a',b'>1\). For other shape parameters, check the boundary behavior
+and the uniform case. In the Bernoulli setting Hoeffding gives
+\[
+  \Pr\bigl(|\widehat\theta_{\mathrm{MLE}}-\theta|\ge\varepsilon\bigr)
+  \le 2e^{-2N\varepsilon^2}.
+\]
 
 % Probabilistic Inference slides 32 and 38--42; Sheet 3 solution, Problems 4--5 and 8.
 \textbf{Posterior prediction.}

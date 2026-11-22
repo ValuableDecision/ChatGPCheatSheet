@@ -19,8 +19,12 @@ different costs and parent pointers.
 
 A \textbf{node} \(n\) records the state, parent, incoming action, and
 path cost \(g(n)\). The root has depth and cost zero. Expanding \(n\)
-generates a child \(n'\) per applicable action with
-\(g(n')=g(n)+c(s,a,s')\). Reconstruct a solution by following parents
+generates a child \(n'\) per applicable action \(a\).
+\[
+  s'=\operatorname{Result}(s,a),\qquad
+  \boxed{g(n')=g(n)+c(s,a,s')}.
+\]
+Reconstruct a solution by following parents
 from the returned goal node and reversing the actions.
 
 % Lecture 3, slides 15--24 and 28. Exercise 2a solutions, problem 2.4.3.
@@ -96,7 +100,8 @@ search at each limit, retaining DFS's low space usage.
 % The depth-limited tree has at most 1+b+...+b^ell nodes.
 % Exercise 2a solutions, problem 2.4.1, for the b=1 case.
 Let \(b\) be the maximum branching factor, \(d\) the shallowest goal
-depth, \(m\) the maximum DFS search depth, and \(C^*\) the optimal cost.
+depth, \(m\) the maximum DFS search depth, \(\ell\) the depth limit,
+and \(C^*\) the optimal cost.
 Completeness guarantees a solution if one exists. Cost-optimality
 guarantees a solution of minimum cost.
 For \(b>1\), the usual worst-case bounds count node operations and
@@ -119,8 +124,11 @@ checks without a global state table.
   \end{tabular}
 \end{center}
 
-IDS regenerates \(\sum_{j=1}^{d}(d-j+1)b^j\) nodes below the root
-in the worst-case full tree. The deepest levels dominate when \(b>1\).
+IDS regenerates the following number of nodes below the root in the
+worst-case full tree. The deepest levels dominate when \(b>1\).
+\[
+  \sum_{j=1}^{d}(d-j+1)b^j=O(b^d)\qquad(b>1).
+\]
 On a single chain (\(b=1\)), repeated visits can instead cost \(O(d^2)\).
 
 % Lecture 3, slides 112--114. Exercise 2a solutions, problem 2.4.2.

@@ -26,13 +26,15 @@ Equality tests whether two terms denote the same object.
 \textbf{Universal and existential quantification.}
 \(\forall x\,P(x)\) holds if \(P\) holds for every object in \(D\).
 \(\exists x\,P(x)\) holds if \(P\) holds for at least one.
-When restricting the domain to objects satisfying \(A\), use
-\[
-  \boxed{\forall x\,(A(x)\Rightarrow B(x))}
-  \quad\text{for all \(A\) are \(B\)},\qquad
-  \boxed{\exists x\,(A(x)\land B(x))}
-  \quad\text{for some \(A\) is \(B\)}.
-\]
+When restricting the domain to objects satisfying \(A\), use these patterns.
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Statement} & \textbf{First-order formula} \\
+    \hline
+    All \(A\) are \(B\) & \(\forall x\,(A(x)\Rightarrow B(x))\) \\
+    Some \(A\) is \(B\) & \(\exists x\,(A(x)\land B(x))\)
+  \end{tabular}
+\end{center}
 The universal statement is vacuously true when \(A\) has no instances.
 The existential statement requires one witness satisfying both predicates.
 
@@ -44,14 +46,19 @@ variables. Use fresh names when renaming bound variables. For instance,
 whereas \(\exists x\,(P(x)\land Q(x))\) requires a shared witness.
 
 % Lecture 7, slides 23--24.
-\textbf{Nested quantifiers.} Adjacent quantifiers of the same type
-commute. In \(\forall x\,\exists y\,R(x,y)\), \(y\) may depend on \(x\).
-In \(\exists y\,\forall x\,R(x,y)\), one \(y\) must work for every \(x\).
-When pushing a negation inward, swap the quantifier:
+\textbf{Nested quantifiers.} Adjacent quantifiers of the same type commute.
 \[
-  \boxed{\neg\forall x\,P \equiv \exists x\,\neg P},
-  \qquad
-  \boxed{\neg\exists x\,P \equiv \forall x\,\neg P}.
+  \begin{array}{@{}l@{\qquad}l@{}}
+    \forall x\,\exists y\,R(x,y) & \text{\(y\) may depend on \(x\)}\\
+    \exists y\,\forall x\,R(x,y) & \text{one \(y\) must work for every \(x\)}
+  \end{array}
+\]
+When pushing a negation inward, swap the quantifier.
+\[
+  \boxed{\begin{aligned}
+    \neg\forall x\,P(x) &\equiv \exists x\,\neg P(x),\\
+    \neg\exists x\,P(x) &\equiv \forall x\,\neg P(x).
+  \end{aligned}}
 \]
 
 \subsection{Knowledge bases and queries}
