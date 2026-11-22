@@ -1,0 +1,70 @@
+% Matthias Althoff, Lecture 7: First-Order Logic (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1OnvXSwtFa5X0krKykTuQ9KgY0Re0eODt/view
+\section{Lecture 7: First-Order Logic}
+
+% Lecture 7, slides 4--6, 8--16.
+\textbf{Objects, relations, and functions.}
+First-order logic (FOL) can express general rules about objects with
+one quantified formula. In propositional logic, such rules may need a
+separate sentence for each case.
+
+\begin{definition}[Terms, atoms, and models]
+A term is a variable, a constant, or a function applied to terms.
+A ground term contains no variables. An atom is a predicate applied
+to terms or an equality between two terms. Formulas combine atoms by
+connectives and quantifiers.
+
+A model has a nonempty domain \(D\). It interprets a constant as an
+object in \(D\), an \(n\)-ary function as a total map \(D^n\to D\), and
+an \(n\)-ary predicate as a relation on \(D^n\).
+Equality tests whether two terms denote the same object.
+\end{definition}
+
+\subsection{Quantifiers and scope}
+
+% Lecture 7, slides 17--22 and 25.
+\textbf{Universal and existential quantification.}
+\(\forall x\,P(x)\) holds if \(P\) holds for every object in \(D\).
+\(\exists x\,P(x)\) holds if \(P\) holds for at least one.
+When restricting the domain to objects satisfying \(A\), use
+\[
+  \boxed{\forall x\,(A(x)\Rightarrow B(x))}
+  \quad\text{for all \(A\) are \(B\)},\qquad
+  \boxed{\exists x\,(A(x)\land B(x))}
+  \quad\text{for some \(A\) is \(B\)}.
+\]
+The universal statement is vacuously true when \(A\) has no instances.
+The existential statement requires one witness satisfying both predicates.
+
+\textbf{Scope.} Parenthesize the scope of each quantifier. An occurrence
+of \(x\) is bound by the innermost enclosing quantifier over \(x\), and
+is free if there is no such quantifier. A sentence has no free
+variables. Use fresh names when renaming bound variables. For instance,
+\((\exists x\,P(x))\land(\exists y\,Q(y))\) permits separate witnesses,
+whereas \(\exists x\,(P(x)\land Q(x))\) requires a shared witness.
+
+% Lecture 7, slides 23--24.
+\textbf{Nested quantifiers.} Adjacent quantifiers of the same type
+commute. In \(\forall x\,\exists y\,R(x,y)\), \(y\) may depend on \(x\).
+In \(\exists y\,\forall x\,R(x,y)\), one \(y\) must work for every \(x\).
+When pushing a negation inward, swap the quantifier:
+\[
+  \boxed{\neg\forall x\,P \equiv \exists x\,\neg P},
+  \qquad
+  \boxed{\neg\exists x\,P \equiv \forall x\,\neg P}.
+\]
+
+\subsection{Knowledge bases and queries}
+
+% Lecture 7, slides 26 and 34--35.
+\textbf{Tell, Ask, AskVars.}
+\(\operatorname{Tell}(KB,\alpha)\) asserts a sentence.
+\(\operatorname{Ask}(KB,\alpha)\) asks whether it follows from the KB.
+\(\operatorname{AskVars}(KB,\exists x\,P(x))\) seeks answer bindings
+such as \(\{x/A\}\) for which \(KB\models P(A)\).
+
+\textbf{Knowledge engineering.}
+Identify the task and gather domain knowledge. Choose the ontology
+(the constants, functions, and predicates). Encode general axioms and
+instance facts separately. Pose queries and debug missing or
+overly strong axioms.

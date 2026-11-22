@@ -1,0 +1,137 @@
+% Matthias Althoff, Lecture 3: Uninformed Search (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1vKEFU73jQ1w72Yqn89Zge5bdBycfolUe/view
+% Exercise 2a: Uninformed Search -- Solutions (Sebastian Mair, WS 2026/27).
+% Solutions: https://drive.google.com/file/d/1jGZubCs3Ca_L7ntwqdd04RWcTDEkrT-f/view
+\section{Lecture 3: Uninformed Search}
+
+\subsection{Problem formulation and search nodes}
+
+% Lecture 3, slides 7--13 and 26--28. Exercise 2a solutions, problem 2.2.
+A \textbf{search problem} specifies a state space, an initial state
+\(s_0\), \(\operatorname{Actions}(s)\),
+the transition model \(s'=\operatorname{Result}(s,a)\),
+the goal test \(\operatorname{IsGoal}(s)\), and the step cost
+\(c(s,a,s')\). A solution is an action sequence leading to a goal.
+An optimal solution minimizes the sum of its step costs.
+Choose states that retain the information needed to determine actions,
+transitions, costs, and goal status. Paths to the same state can have
+different costs and parent pointers.
+
+A \textbf{node} \(n\) records the state, parent, incoming action, and
+path cost \(g(n)\). The root has depth and cost zero. Expanding \(n\)
+generates a child \(n'\) per applicable action with
+\(g(n')=g(n)+c(s,a,s')\). Reconstruct a solution by following parents
+from the returned goal node and reversing the actions.
+
+% Lecture 3, slides 15--24 and 28. Exercise 2a solutions, problem 2.4.3.
+The \textbf{frontier} holds generated nodes awaiting selection.
+Tree-like search can generate the same state on many paths, so a
+finite state graph with cycles can yield an infinite search tree.
+Graph search uses \texttt{reached} to suppress repeated work.
+With variable costs, keep the best known path to a state and admit
+strict improvements. Uninformed search uses only the problem data.
+
+\subsection{Best-first search}
+\label{sec:best-first-search}
+
+% Lecture 3, slides 54--56. Exercise 2a solutions, problems 2.1 and 2.2.2.
+Initialize the frontier with the root and \texttt{reached} with its
+state-to-node entry. Choose the next node by minimum priority \(f(n)\).
+\begin{algorithmic}
+  \While{the frontier is nonempty}
+    \State Pop \(n\) with minimum \(f(n)\)
+    \If{\(n=\texttt{reached}[n.\mathrm{State}]\)}
+      \If{\(\operatorname{IsGoal}(n.\mathrm{State})\)}
+        \State \Return the path to \(n\)
+      \EndIf
+      \For{each child \(n'\) with state \(s'\)}
+        \If{\(s'\) is new or \(g(n')<g(\texttt{reached}[s'])\)}
+          \State Set \(\texttt{reached}[s']\gets n'\) and enqueue \(n'\)
+        \EndIf
+      \EndFor
+    \EndIf
+  \EndWhile
+  \State \Return failure
+\end{algorithmic}
+The lookup-table check skips stale queue entries if an improved node
+was inserted without removing the old one. The goal is tested on a
+valid pop because the first generated goal may be too expensive.
+
+\subsection{Strategies and guarantees}
+
+% Lecture 3, slides 29--34, 44, 49--56, 71, 73--86 and 105--111.
+% Exercise 2a solutions, problems 2.1, 2.2 and 2.4.1.
+\textbf{Breadth-first search (BFS).}
+Use a FIFO queue, mark states on discovery, and test the root and
+each newly generated child for the goal. BFS finds a shallowest goal.
+This minimizes path cost when step costs are equal and nonnegative.
+
+\textbf{Uniform-cost search (UCS).}
+Use best-first search with \(f(n)=g(n)\). With nonnegative costs,
+the first valid pop for a state settles its minimum cost. On a
+finite graph with finite branching, the algorithm is complete.
+For the completeness and complexity guarantees on potentially
+infinite graphs, assume all step costs are at least \(\epsilon>0\).
+
+\textbf{Depth-first search (DFS).}
+Use a LIFO stack and test the goal when a node is popped.
+The last pushed successor is explored first. Ancestor-state checks
+avoid cycles while retaining the linear-in-depth space bound.
+A finite reachable space with cycle checking gives completeness.
+
+\textbf{Depth-limited search (DLS).}
+Run DFS with limit \(\ell\). Check the goal before applying the limit.
+Expand only nodes of depth \(<\ell\). A cutoff indicates that the limit
+blocked expansion, while failure indicates exhaustion without cutoff.
+Use ancestor checks. A simple global visited set can suppress a
+later visit at a shallower depth that has more depth budget left.
+
+\textbf{Iterative deepening search (IDS).}
+Run DLS at limits \(0,1,\dots\) and continue only after a cutoff.
+The first successful iteration finds a shallowest goal. Restart the
+search at each limit, retaining DFS's low space usage.
+
+% Lecture 3, slides 44, 71, 82, 105, 110 and 115.
+% The DLS time entry on slide 115 appears inconsistent with slide 105.
+% The depth-limited tree has at most 1+b+...+b^ell nodes.
+% Exercise 2a solutions, problem 2.4.1, for the b=1 case.
+Let \(b\) be the maximum branching factor, \(d\) the shallowest goal
+depth, \(m\) the maximum DFS search depth, and \(C^*\) the optimal cost.
+Completeness guarantees a solution if one exists. Cost-optimality
+guarantees a solution of minimum cost.
+For \(b>1\), the usual worst-case bounds count node operations and
+stored nodes, respectively. DFS and DLS here use a stack and ancestor
+checks without a global state table.
+
+\begin{center}
+  \begin{tabular}{lcccc}
+    \textbf{Search} & \textbf{Complete} & \textbf{Cost-optimal}
+      & \textbf{Time} & \textbf{Space}\\
+    \hline
+    BFS & finite \(b,d\) & equal step costs & \(O(b^d)\) & \(O(b^d)\)\\
+    UCS & finite \(b\), \(c\ge\epsilon>0\) & yes
+      & \(O(b^{1+\lfloor C^*/\epsilon\rfloor})\)
+      & \(O(b^{1+\lfloor C^*/\epsilon\rfloor})\)\\
+    DFS & finite space, cycle check & no & \(O(b^m)\) & \(O(bm)\)\\
+    DLS & finite \(b\), \(\ell\ge d\) & in general no
+      & \(O(b^\ell)\) & \(O(b\ell)\)\\
+    IDS & finite \(b,d\) & equal step costs & \(O(b^d)\) & \(O(bd)\)
+  \end{tabular}
+\end{center}
+
+IDS regenerates \(\sum_{j=1}^{d}(d-j+1)b^j\) nodes below the root
+in the worst-case full tree. The deepest levels dominate when \(b>1\).
+On a single chain (\(b=1\)), repeated visits can instead cost \(O(d^2)\).
+
+% Lecture 3, slides 112--114. Exercise 2a solutions, problem 2.4.2.
+\textbf{Bidirectional search.} Search forward from the start and
+backward from an explicit goal. Backward search needs a way to
+enumerate predecessors. Combine a forward and backward path at a
+common state. For comparable branching factors and a balanced meeting
+depth, two breadth-first searches cost \(O(b^{\lceil d/2\rceil})\) in
+time and space.
+
+% Exercise 2a solutions, problems 2.1, 2.2 and 2.4.2.
+\textbf{Tracing by hand.} Record the selected node, generated children,
+resulting frontier, and reached states or best paths. Apply the stated
+tie-breaking and distinguish generation, popping, and expansion.

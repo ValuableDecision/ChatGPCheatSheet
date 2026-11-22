@@ -2,6 +2,7 @@
 % Slides: https://drive.google.com/file/d/1fmpWl0pHmqTpxIX7KinDuUmKyKipRhZf/view
 % Exercise 1: Intelligent Agents -- Problems (Ansgar Kasselmann, WS 2026/27).
 % Sheet: https://drive.google.com/file/d/12uWocSrl4Gzp-69ug6qc-i92kd8k4bPP/view
+% Solutions: https://drive.google.com/file/d/1-3GnSQl0qLfXTxcCBbtmIXRIb3r_nTmO/view
 \section{Lecture 2: Intelligent Agents}
 
 \subsection{Agent function and rationality}
@@ -42,7 +43,8 @@ learned abilities and less on built-in knowledge.
 \textbf{A}ctuators specify how it acts, and
 \textbf{S}ensors specify what it observes.
 
-% Lecture 2, slides 21--25. Exercise 1, problems 1.3.1 and 1.5.1.
+% Lecture 2, slides 21--25. Exercise 1, problems 1.3.1 and 1.5.1;
+% solutions, problem 1.3.1.
 \begin{description}
   \setlength{\itemsep}{0pt}
   \setlength{\parsep}{0pt}
@@ -71,7 +73,8 @@ learned abilities and less on built-in knowledge.
 
 \subsection{Agent architectures}
 
-% Lecture 2, slides 13, 26--33. Exercise 1, problems 1.2 and 1.4.3.
+% Lecture 2, slides 13, 26--33. Exercise 1, problems 1.2 and 1.4.3;
+% solutions, problems 1.2.2 and 1.4.3.
 \begin{description}
   \setlength{\itemsep}{0pt}
   \setlength{\parsep}{0pt}
@@ -91,6 +94,12 @@ learned abilities and less on built-in knowledge.
     internal ranking for decisions. The performance measure is the
     external criterion used to evaluate the agent.
 \end{description}
+
+% Exercise 1 solutions, problem 1.2.2 (generalized criterion).
+\textbf{Testing a reflex architecture.}
+Compare histories with the same current percept. If they have no
+optimal action in common, a policy that uses only the current
+percept cannot be rational for both.
 
 % Lecture 2, slides 34--35.
 \textbf{Learning agents.} Any architecture above can be extended to learn.

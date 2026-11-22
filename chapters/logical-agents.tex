@@ -2,6 +2,7 @@
 % Slides: https://drive.google.com/file/d/1a2ME1HEU8N5OUeztYzO5fdeOYRw_yv0o/view
 % Exercise 4: Logical Agents -- Problems (Florian Lercher, WS 2026/27).
 % Sheet: https://drive.google.com/file/d/1Qmlphgz1iVqKFqvwp3Rfl8NYJBcpz1ON/view
+% Solutions: https://drive.google.com/file/d/1NIXC0jK4x5JQMIC91FxzGMuQiMuLa7an/view
 \section{Lecture 6: Logical Agents}
 
 % Lecture 6, slides 4, 7--8, 19--22 and 27--28.
@@ -39,7 +40,8 @@ which assigns a truth value to each atom.
   \end{tabular}
 \end{center}
 
-% Lecture 6, slides 18--22, 25, 33--34 and 48. Exercise 4, problems 4.1--4.2.
+% Lecture 6, slides 18--22, 25, 33--34 and 48. Exercise 4, problems 4.1--4.2
+% and solutions to problems 4.1 and 4.2.1.
 \begin{definition}[Satisfaction and entailment]
 \(m\models\alpha\) means that \(\alpha\) is true in model \(m\).
 Let \(M(\alpha)\) be the set of satisfying models and \(M(KB)\) the
@@ -128,12 +130,15 @@ Unit resolution has a single-literal parent. Remove only one
 complementary pair per inference. The empty clause \(\Box\) is false,
 and duplicate literals in a resolvent are merged.
 
-% Lecture 6, slides 48--53. Exercise 4, problem 4.4.2.
+% Lecture 6, slides 48--53. Exercise 4, problem 4.4.2 and solutions to
+% problems 4.4.2--4.4.3.
 \textbf{Refutation algorithm.} Convert \(KB\land\neg\alpha\) to CNF.
 If the initial clauses contain \(\Box\), return true. Otherwise,
 resolve pairs over each complementary literal and add new resolvents.
 Return true on deriving \(\Box\). Return false when a full pass adds
 no clauses.
+In a written refutation, record each derived clause with its two parents
+and the complementary literals used.
 
 % Lecture 6, slides 45, 48 and 53.
 \begin{theorem}[Ground resolution]

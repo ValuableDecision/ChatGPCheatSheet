@@ -1,0 +1,132 @@
+% Matthias Althoff, Lecture 8: Inference in First-Order Logic (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1ebl6lIje8cvEJJmusMcrIydZSV1UGfon/view
+% Sample exam (2022), sample solution:
+% https://drive.google.com/file/d/1IlrixHHFdxRzpJJx0sqNRbp4vhcQ5u25/view
+\section{Lecture 8: Inference in First-Order Logic}
+
+\subsection{Instantiation and propositionalization}
+
+% Lecture 8, slides 5--9 and 55. Sample exam (2022), solution 5(c)--(d).
+Write \(\operatorname{Subst}(\theta,\alpha)\) for applying substitution
+\(\theta\) to \(\alpha\). In the notation \(\{x/t\}\), \(x\) is
+replaced by term \(t\) at its free occurrences. Rename bound variables
+as needed to avoid variable capture.
+
+\textbf{Universal instantiation (UI).}
+From \(\forall x\,P(x)\), infer \(P(t)\) for any ground term \(t\).
+Adding instances preserves equivalence. If the domain is explicitly
+exhausted by \(A_1,\ldots,A_n\), expand \(\forall x\,P(x)\) as
+\(\bigwedge_{i=1}^n P(A_i)\) and \(\exists x\,P(x)\) as
+\(\bigvee_{i=1}^n P(A_i)\). Named constants alone do not assert domain
+exhaustion.
+
+\textbf{Existential instantiation (EI).}
+Replace a standalone \(\exists x\,P(x)\) by \(P(C)\), with \(C\) a
+fresh Skolem constant used consistently for that witness. This
+replacement preserves satisfiability in the extended language.
+Existentials under universal quantifiers may need Skolem functions.
+
+% Lecture 8, slides 8--11.
+\textbf{Propositionalization.} Treat ground atoms as proposition
+symbols. Grounding can produce many irrelevant instances.
+Function symbols can give infinitely many ground terms.
+If there is no constant, introduce a fresh one to start grounding.
+By Herbrand's theorem, for an unsatisfiable Skolemized clause set
+without equality, a finite set of ground instances suffices for a
+refutation. Increasing the term depth eventually finds a refutation
+when one exists. First-order entailment is semidecidable, so a
+non-entailed query may leave the search running indefinitely.
+
+\subsection{Unification and lifting}
+
+% Lecture 8, slides 15--17, 19 and 57.
+\textbf{Unification.}
+\(\operatorname{Unify}(p,q)\) seeks a substitution \(\theta\) for
+which \(\operatorname{Subst}(\theta,p)=\operatorname{Subst}(\theta,q)\).
+Standardize variables apart across separately quantified premises.
+Match predicate and function symbols and their arities, then match
+their corresponding arguments. Apply each binding consistently to
+the remaining equations. Fail on incompatible symbols or a binding
+of a variable to a term containing itself (occurs check).
+A most general unifier (MGU) leaves all unconstrained variables
+unbound up to renaming. Every other unifier is obtained from it by
+further substitution.
+
+% Lecture 8, slides 12--14 and 18.
+\textbf{Generalized Modus Ponens (GMP).} Use one common substitution
+\(\theta\) with \(\operatorname{Subst}(\theta,p_i)
+ =\operatorname{Subst}(\theta,p'_i)\) for every \(i\):
+\[
+  \boxed{\frac{p'_1,\ldots,p'_n,\ \ (p_1\land\cdots\land p_n\Rightarrow q)}
+          {\operatorname{Subst}(\theta,q)}}.
+\]
+The \(p_i,p'_i,q\) are atoms. The rule and facts in the premises
+have implicit universal closure. A definite Horn rule has this
+form with a single atomic head \(q\). The empty body represents a fact.
+
+\subsection{Chaining over definite Horn rules}
+
+% Lecture 8, slides 18--20 and 31.
+\textbf{Forward chaining (data-driven).}
+Check the query against known facts. For each rule, use a fresh
+variable renaming and find common substitutions matching its body
+against known facts. Add the corresponding instantiated heads,
+discarding duplicates up to variable renaming. Stop when the query
+unifies with a known fact or when no new facts can be added.
+Exhaustive forward chaining is sound and complete for definite Horn
+entailment, but function terms can keep generating new facts.
+In finite, function-free Datalog with \(p\) predicates, \(n\ge 1\)
+constants, and maximum arity \(k\), there are at most \(pn^k\) ground
+atoms. Saturation therefore terminates.
+
+% Lecture 8, slides 32--33 and 64.
+\textbf{Backward chaining (goal-driven).}
+Start with the query's list of goals and the empty substitution.
+For the first goal, try each rule whose freshly renamed head unifies
+with it. Replace that goal by the rule's body, compose the new unifier
+with the accumulated substitution, and continue with all remaining goals
+under the resulting bindings. An empty goal list yields an answer
+substitution. Backtrack to try alternatives. Naive depth-first search
+can get stuck in a recursive branch. Tabling reuses answers to
+repeated subgoals.
+
+\subsection{Clausal form and resolution}
+
+% Lecture 8, slides 51--56.
+\textbf{First-order CNF for refutation.}
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item Eliminate \(\Leftrightarrow\) and \(\Rightarrow\).
+        Move \(\neg\) inward, swapping quantifiers as needed.
+  \item Give each bound variable a distinct name.
+  \item Skolemize each \(\exists y\) with a fresh symbol applied to its
+        enclosing universally quantified variables. Use a constant
+        when there are none. For example,
+        \(\forall x\,\exists y\,R(x,y)\) becomes \(\forall x\,R(x,F(x))\).
+  \item Drop explicit universal quantifiers and distribute \(\lor\)
+        over \(\land\). Split the result into clauses with implicit
+        universal closure.
+\end{enumerate}
+The Skolemized clause set is equisatisfiable with the original
+sentence. Negate the query \emph{before} this conversion.
+
+% Lecture 8, slides 57--62. Sample exam (2022), solution 5(a)--(b).
+\textbf{Lifted resolution.}
+Standardize the two parent clauses apart. Find opposite-sign
+literals \(\ell\) in \(C\) and \(m\) in \(D\) whose atoms have MGU
+\(\theta\). Remove these literals and apply \(\theta\) to every
+remaining literal:
+\[
+  \boxed{\operatorname{Subst}\!\bigl(\theta,
+      (C\setminus\{\ell\})\cup(D\setminus\{m\})\bigr)}.
+\]
+\textbf{Factoring.} Unify two same-sign literals within one clause,
+apply the resulting substitution to the whole clause, and merge
+the two identical literals.
+
+\textbf{Refutation.} Convert \(KB\land\neg\alpha\) to clauses and
+derive \(\Box\) to show \(KB\models\alpha\).
+With fair inference and factoring, first-order resolution is
+refutation-complete for clauses without equality.
+A satisfiable clause set may admit an infinite search.

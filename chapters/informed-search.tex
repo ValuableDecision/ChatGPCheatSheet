@@ -1,0 +1,110 @@
+% Matthias Althoff, Lecture 4: Informed Search (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1HSNliCxOvjjpIbbYSPIRzv7bTKCHc3Jd/view
+% Exercise 2b: Informed Search -- Solutions (Sebastian Mair, WS 2026/27).
+% Solutions: https://drive.google.com/file/d/1QK86DPWNTYKnxbHHFFgSSVaZY6tZTou1/view
+\section{Lecture 4: Informed Search}
+
+\subsection{Greedy best-first and A*}
+
+% Lecture 4, slides 4--5, 10--13 and 15--21. Exercise 2b solutions,
+% problems 2.5.2, 2.6.1 and 2.7.
+A \textbf{heuristic} \(h(n)\) estimates the cheapest remaining cost
+\(h^*(n)\) from the node's state to a goal. Assume \(h(n)\ge 0\) and
+\(h(n)=0\) at goals. Use best-first search
+(Section~\ref{sec:best-first-search}) with these priorities.
+\[
+  \begin{array}{c|c|c}
+    \text{Uniform-cost} & \text{Greedy best-first} & \text{A*}\\
+    f(n)=g(n) & f(n)=h(n) & \boxed{f(n)=g(n)+h(n)}
+  \end{array}
+\]
+Greedy best-first prioritizes apparent proximity to the goal and can
+return a costly path. Tree-like search can loop. Graph search is
+complete on a finite graph with duplicate handling and nonnegative
+step costs. With maximum searched depth \(m\) and branching bound
+\(b>1\), a misleading heuristic can require \(O(b^m)\) nodes in both
+time and storage. A* with \(h=0\) reduces to UCS under the same tie rule.
+
+% Lecture 4, slides 15 and 22--27. Exercise 2b solutions, problems 2.5 and 2.7.
+\begin{definition}[Admissibility and consistency]
+A heuristic is \textbf{admissible} if \(h(n)\le h^*(n)\) for every node.
+It is \textbf{consistent} if, for every direct edge \(n\xrightarrow{a}n'\),
+\[
+    \boxed{h(n)\le c(n,a,n')+h(n').}
+\]
+\end{definition}
+Consistency implies admissibility by summing the edge inequalities
+along a goal path and using \(h(\mathrm{goal})=0\).
+The same inequality gives \(f(n')\ge f(n)\) along a generated path.
+To check a table of heuristic values, compare with true shortest
+remaining costs for admissibility and scan all directed edges for
+consistency. One violated inequality disproves the corresponding property.
+
+% Lecture 4, slides 24--27. Exercise 2b solutions, problems 2.5 and 2.7.
+\textbf{A* guarantees.}
+With finite branching and a positive lower bound on action costs,
+A* with an admissible heuristic is complete and cost-optimal when
+better paths to expanded states can reopen them. Tree search can
+also use admissibility. With consistency, the first time a state is
+popped its path cost is optimal, so reopenings are unnecessary.
+Always test goals on pop.
+
+An unfinished prefix of an optimal path has \(f(n)\le C^*\), where
+\(C^*\) is the optimal cost. Before an optimal goal is selected, such
+a prefix or a cheaper path to its state is available in the frontier.
+Hence a node with \(f(n)>C^*\) is never expanded before termination.
+With a consistent heuristic, expansions follow nondecreasing \(f\).
+Tie-breaking affects which nodes with \(f(n)=C^*\) are expanded.
+
+% Lecture 4, slide 29.
+\textbf{Memory.} A* stores its frontier and reached entries, which can
+grow exponentially. IDA* repeats depth-first search with an \(f\)
+threshold, starting at \(f(\mathrm{root})\). Each new threshold is
+the smallest \(f\) value that exceeded the previous threshold.
+
+\subsection{Building and evaluating heuristics}
+
+% Lecture 4, slides 30--31 and 35--37.
+\textbf{Relaxation.} Remove action restrictions while preserving
+original solutions at the same or lower cost. An optimal relaxed
+solution cost is then a lower bound on the true cost.
+For the unit-step 8-puzzle, ignoring the destination-blank restriction
+gives the sum of Manhattan distances of the numbered tiles, \(h_2\).
+Ignoring adjacency as well gives the number of misplaced numbered
+tiles, \(h_1\). Each legal move shifts one numbered tile by one square.
+Since every misplaced tile contributes at least one to \(h_2\),
+\(h_2(n)\ge h_1(n)\) for every \(n\).
+
+% Exercise 2b solutions, problems 2.6.1 and 2.6.2.
+\textbf{Metric lower bound.} Let \(d(x,y)\) be a distance satisfying
+the triangle inequality and let \(\lambda\ge0\) satisfy
+\(\lambda d(x,y)\le c(x,y)\) for every edge. For goal \(z\), the
+heuristic \(h(x)=\lambda d(x,z)\) is consistent, since
+\(h(x)\le\lambda d(x,y)+h(y)\le c(x,y)+h(y)\).
+Match the units to the objective. With a known upper speed bound
+\(v_{\max}\), straight-line distance divided by \(v_{\max}\) is a
+time bound. For price, use a lower bound on price per unit of distance.
+
+% Lecture 4, slide 38.
+\textbf{Pattern database.} Keep a subset of the problem features,
+solve the resulting abstract states optimally, and store their costs
+for lookup. A pattern cost is admissible when every original solution
+projects to an abstract solution of no greater cost.
+
+% Lecture 4, slides 35 and 37. Exercise 2b solutions, problem 2.8.1.
+\textbf{Dominance.} Among admissible heuristics, \(h_2\) dominates
+\(h_1\) if \(h_2(n)\ge h_1(n)\) for every node. This raises lower bounds,
+reducing the set of nodes with \(g(n)+h(n)<C^*\). For consistent
+heuristics, possible differences at the \(f=C^*\) boundary depend on
+tie-breaking. The pointwise maximum of admissible heuristics is
+admissible and dominates each component. If the components are
+consistent, their maximum is consistent as well.
+
+% Lecture 4, slides 32--33.
+\textbf{Effective branching factor.}
+If the solution is at depth \(d>0\) and \(N\) nodes are generated
+excluding the root, the equivalent uniform tree satisfies
+\[
+  \boxed{N+1=\sum_{i=0}^{d}(b^*)^i.}
+\]
+Smaller \(b^*\) means fewer generated nodes at a given depth.

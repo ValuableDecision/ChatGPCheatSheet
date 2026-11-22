@@ -1,0 +1,122 @@
+% Matthias Althoff, Lecture 5: Constraint Satisfaction Problems (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1eGygShzp-4MjsLtUvGm_r9U52IND8_aZ/view
+% Exercise 3: CSP, Ansgar Kasselmann (WS 2026/27).
+% Sheet: https://drive.google.com/file/d/1R94wRt-J_2oJG_rFyO79OWZNhtVUntap/view
+% Solutions: https://drive.google.com/file/d/1cG1qBKRjaQmHHUs8CAFBCJNB4UgCLFkX/view
+\section{Lecture 5: Constraint Satisfaction Problems}
+
+\subsection{Modeling}
+
+% Lecture 5, slides 4--8 and 10.
+\begin{definition}[Constraint satisfaction problem]
+A CSP is a tuple \((X,D,C)\) with variables \(X=\{X_1,\dots,X_n\}\),
+respective domains \(D_i\), and constraints \(C\). Each constraint
+\(\langle\mathrm{scope},\mathrm{rel}\rangle\) lists the variables in its
+scope and the relation of allowed tuples. A solution assigns a
+value in \(D_i\) to every \(X_i\) and satisfies every constraint.
+\end{definition}
+For finite domains, this factored representation lets search prune
+partial assignments. The constraint graph for a binary CSP has variables
+as vertices and edges between constrained pairs. For higher-arity
+constraints, use a hyperedge or a constraint node joined to its scope.
+
+% Lecture 5, slide 10. Exercise 3, solutions 3.1.1--3.1.4 and 3.4.1--3.4.2.
+\textbf{Reducing arity.} Absorb unary constraints into their variables'
+domains to enforce node consistency. For a relation \(R\) over
+\((X_{i_1},\dots,X_{i_k})\), introduce an auxiliary variable \(Z\) with
+\(D_Z=R\cap(D_{i_1}\times\cdots\times D_{i_k})\), then replace the
+original constraint by the binary equalities \(\pi_j(Z)=X_{i_j}\)
+for each coordinate \(j\). An \(\mathrm{AllDiff}\) constraint also admits
+pairwise disequalities. For \(k\) distinct variables with the same
+\(q\)-element domain, its tuple encoding contains \(q!/(q-k)!\)
+values for \(k\le q\) and is empty for \(k>q\).
+
+% Exercise 3, problem 3.4 and solution 3.4.1.
+\textbf{Cryptarithmetic.} Use one digit variable per letter and a carry
+variable at each column boundary. For each decimal column enforce
+\(\sum_i d_i+c_{\mathrm{in}}=d_{\mathrm{out}}+10c_{\mathrm{out}}\),
+where \(d_i\) are the addend digits. Impose \(\mathrm{AllDiff}\)
+on the letters' digits.
+
+\subsection{Backtracking and heuristics}
+
+% Lecture 5, slides 12--14 and 19--27. Exercise 3, solutions 3.2.1--3.2.3.
+\textbf{Backtracking search.} Start with the empty assignment.
+At each depth, choose one unassigned variable and try its remaining values.
+Check each candidate against the current assignment, apply inference if
+configured, and recurse if the checks succeed. On failure, undo the
+assignment and restore the domains pruned in that branch before trying
+the next value. Return a complete consistent assignment, or failure if all
+branches are exhausted. Assignment order does not affect a solution.
+With \(n\) variables of domain size \(d\), selecting one variable per
+node reduces the worst-case leaf count from \(n!d^n\) to \(d^n\).
+
+\textbf{Minimum remaining values (MRV).} Pick the unassigned variable
+with the smallest current domain. \textbf{Degree heuristic.} Prefer
+the variable with the most constraints on other unassigned variables,
+often to break an MRV tie. \textbf{Least constraining value (LCV).}
+Try the value that removes the fewest options from the current domains
+of unassigned neighbors. Recompute scores after propagation and apply
+the specified tie-breakers when tracing by hand. Mark assigned variables
+separately from unassigned variables with empty domains.
+
+\subsection{Inference}
+
+% Lecture 5, slides 28--36 and 44. Exercise 3, solutions 3.2.2--3.2.6 and 3.3.1.
+\textbf{Forward checking.} After assigning \(X_i=v\), prune values from
+each unassigned neighbor that cannot coexist with \(v\).
+An empty domain fails the branch. Pruning is local, so a newly
+singleton domain does not trigger further propagation by itself.
+
+\textbf{Arc consistency.} The directed arc \((X_i,X_j)\) is consistent
+if every \(x\in D_i\) has at least one supporting \(y\in D_j\) that
+satisfies the constraint between the pair. Revising \((X_i,X_j)\)
+therefore prunes \(D_i\). A CSP is arc-consistent when all directed arcs
+are consistent.
+
+\textbf{AC-3.} Reject any initial empty domain. For preprocessing, start
+with both directions of every constrained pair. Pop \((X_i,X_j)\) and
+delete unsupported values from \(D_i\). An empty domain means failure. If \(D_i\) shrinks,
+enqueue \((X_k,X_i)\) for neighbors \(X_k\ne X_j\).
+Stop when the queue is empty. Given arc-consistent domains before
+restricting \(D_i\) to an assigned value, it suffices to initialize the
+queue with arcs into \(X_i\) from unassigned neighbors.
+With \(c\) directed arcs and maximum domain size \(d\), the running
+time is \(O(cd^3)\). Arc consistency can expose failures earlier than
+forward checking, at a higher potential cost per inference call. Nonempty
+arc-consistent domains can still describe an unsatisfiable CSP
+(e.g., a triangle with two colors).
+
+\subsection{Exploiting structure}
+
+% Lecture 5, slides 45--51.
+\textbf{Independent components.} Solve each connected component of the
+constraint graph separately. With equally sized components of \(k\)
+variables, the worst-case number of complete assignments to check
+drops from \(d^n\) to \((n/k)d^k\).
+
+\textbf{Tree-structured CSP.} Root the binary constraint tree and order
+parents before children. Traverse in reverse order, revising
+\((\mathrm{parent},\mathrm{child})\) on each edge. Fail if any domain
+becomes empty. Then assign any value to the root and proceed outward,
+choosing any remaining value compatible with the assigned parent.
+Every parent value has support in each child's reduced domain, so this
+pass needs no backtracking. Each of the \(n-1\) edges costs \(O(d^2)\)
+to revise, giving \(O(nd^2)\) total time.
+
+% Lecture 5, slides 52--53.
+\textbf{Cutset conditioning.} Choose a set \(S\) of variables whose
+removal leaves a forest. For each internally consistent assignment
+to \(S\), prune incompatible values from the remaining domains and
+solve the residual forest. Join a successful result with the assignment
+to \(S\). For \(c=|S|\), there are at most \(d^c\) trials, with
+\(O((n-c)d^2)\) tree-solving work per trial after conditioning.
+
+% Lecture 5, slides 54--56.
+\textbf{Tree decomposition.} For a binary CSP, build a tree of bags
+covering every variable and every constraint edge. For each variable, its bags must form a
+connected subtree. Each bag becomes a variable whose domain contains
+all assignments satisfying its local constraints. Adjacent bags must
+agree on shared variables. Apply the tree algorithm to combine these
+assignments into a global solution. The bag domains grow exponentially
+with bag size in the worst case.
