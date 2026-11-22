@@ -1,0 +1,101 @@
+% Matthias Althoff, Lecture 2: Intelligent Agents (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1fmpWl0pHmqTpxIX7KinDuUmKyKipRhZf/view
+% Exercise 1: Intelligent Agents -- Problems (Ansgar Kasselmann, WS 2026/27).
+% Sheet: https://drive.google.com/file/d/12uWocSrl4Gzp-69ug6qc-i92kd8k4bPP/view
+\section{Lecture 2: Intelligent Agents}
+
+\subsection{Agent function and rationality}
+
+% Lecture 2, slides 4 and 11--15.
+An \textbf{agent} perceives its environment through sensors and acts
+through actuators. A percept \(p_t\) is the input at time \(t\).
+The \textbf{percept sequence} \(p_{1:t}=(p_1,\dots,p_t)\) is the
+complete percept history. The \textbf{agent function} maps each
+history to an action: \(f(p_{1:t})=a_t\).
+The \textbf{agent program} implements this mapping. A lookup table
+already has \(|\mathcal P|^t\) rows for sequences of length \(t\)
+over a finite percept set \(\mathcal P\).
+
+% Lecture 2, slides 16--18 and 36. Exercise 1, problems 1.1 and 1.2.
+\begin{definition}[Rational agent]
+For every percept history, a rational agent selects an available action
+that maximizes expected performance given that history and its prior
+knowledge. With performance measure \(J\), prior knowledge \(K\), and
+available actions \(\mathcal A(p_{1:t})\), this criterion is
+\[
+  \boxed{a_t\in\operatorname*{arg\,max}_{a\in\mathcal A(p_{1:t})}
+    \mathbb E[J\mid p_{1:t},K,\text{ action } a\text{ chosen}].}
+\]
+\end{definition}
+The \textbf{performance measure} evaluates the resulting environment
+history. \textbf{Omniscience} would mean knowing an action's actual
+outcome in advance. \textbf{Learning} improves behavior through
+experience. \textbf{Autonomy} increases as the agent relies more on
+learned abilities and less on built-in knowledge.
+
+\subsection{Task environments}
+
+% Lecture 2, slides 19--20. Exercise 1, problem 1.5.1.
+\textbf{PEAS} specifies the task before selecting an architecture.
+\textbf{P}erformance measure scores outcomes,
+\textbf{E}nvironment describes where the agent operates,
+\textbf{A}ctuators specify how it acts, and
+\textbf{S}ensors specify what it observes.
+
+% Lecture 2, slides 21--25. Exercise 1, problems 1.3.1 and 1.5.1.
+\begin{description}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item[Fully vs.\ partially observable]
+    Can the sensors reveal the complete current state?
+  \item[Single-agent vs.\ multi-agent]
+    How many agents interact in the task?
+  \item[Deterministic vs.\ stochastic]
+    Do the current state and the action determine a unique next state?
+    In a multi-agent model, specify which agents' actions are given.
+  \item[Episodic vs.\ sequential]
+    Can an action in one episode affect later episodes?
+    If it can, the task is sequential.
+  \item[Static vs.\ dynamic]
+    Can the environment change while the agent deliberates?
+    If only the performance score changes with time, it is semidynamic
+    (e.g., chess with a clock).
+  \item[Discrete vs.\ continuous]
+    Classify state and time separately. Chess uses discrete states and
+    turns, while a sampled weather station has continuous states and
+    discrete observation times.
+  \item[Known vs.\ unknown]
+    Does the agent know the action outcomes or their probabilities?
+    A known transition model can coexist with a partially observed state.
+\end{description}
+
+\subsection{Agent architectures}
+
+% Lecture 2, slides 13, 26--33. Exercise 1, problems 1.2 and 1.4.3.
+\begin{description}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \item[Simple reflex]
+    Apply condition--action rules directly to the current percept.
+    The percept must supply the information needed to select the action.
+  \item[Model-based reflex]
+    Update an internal state using the previous state, the last action,
+    and the new percept. The model tracks how the world evolves and how
+    actions affect it. Apply condition--action rules to the updated state.
+  \item[Goal-based]
+    Predict the effects of candidate actions and select actions that
+    lead to a goal. Search or planning can supply an action sequence.
+  \item[Utility-based]
+    Rank predicted outcomes using a utility function and maximize
+    expected utility under uncertainty. Utility provides the agent's
+    internal ranking for decisions. The performance measure is the
+    external criterion used to evaluate the agent.
+\end{description}
+
+% Lecture 2, slides 34--35.
+\textbf{Learning agents.} Any architecture above can be extended to learn.
+The \textbf{performance element} chooses actions.
+The \textbf{critic} evaluates behavior against a performance standard.
+The \textbf{learning element} uses that feedback to improve the
+performance element. The \textbf{problem generator} proposes actions
+that can yield informative experience.
