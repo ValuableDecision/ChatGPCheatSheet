@@ -1,0 +1,178 @@
+% Matthias Althoff, Lecture 6: Logical Agents (TUM, WS 2026/27).
+% Slides: https://drive.google.com/file/d/1a2ME1HEU8N5OUeztYzO5fdeOYRw_yv0o/view
+% Exercise 4: Logical Agents -- Problems (Florian Lercher, WS 2026/27).
+% Sheet: https://drive.google.com/file/d/1Qmlphgz1iVqKFqvwp3Rfl8NYJBcpz1ON/view
+\section{Lecture 6: Logical Agents}
+
+% Lecture 6, slides 4, 7--8, 19--22 and 27--28.
+\textbf{Knowledge-based agent.}
+The knowledge base (KB) stores domain-specific sentences.
+The inference engine uses domain-independent algorithms to derive sentences.
+The KB receives declaratively supplied facts and rules, percepts, and inferred sentences.
+
+\textbf{Wumpus World.}
+The grid is partially observable, deterministic, sequential, static,
+discrete, and single-agent. Write \(P_{x,y}\) for a pit in \([x,y]\) and
+\(B_{x,y}\) for a breeze there. Encode the world rule
+\(B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})\) and the observed
+percept \(\neg B_{1,1}\) in the KB. Together they entail
+\(\neg P_{1,2}\land\neg P_{2,1}\).
+
+\subsection{Propositional logic and entailment}
+
+% Lecture 6, slides 17--18 and 23--26.
+\textbf{Syntax} specifies well-formed sentences. Start with atoms and
+truth constants and build formulas using connectives and parentheses.
+Precedence, highest first, is \(\neg,\land,\lor,\Rightarrow,\Leftrightarrow\).
+\textbf{Semantics} defines how a sentence evaluates in a model \(m\),
+which assigns a truth value to each atom.
+
+\begin{center}
+  \begin{tabular}{cc|ccccc}
+    \(P\) & \(Q\) & \(\neg P\) & \(P\land Q\) & \(P\lor Q\)
+      & \(P\Rightarrow Q\) & \(P\Leftrightarrow Q\) \\
+    \hline
+    F & F & T & F & F & T & T \\
+    F & T & T & F & T & T & F \\
+    T & F & F & F & T & F & F \\
+    T & T & F & T & T & T & T
+  \end{tabular}
+\end{center}
+
+% Lecture 6, slides 18--22, 25, 33--34 and 48. Exercise 4, problems 4.1--4.2.
+\begin{definition}[Satisfaction and entailment]
+\(m\models\alpha\) means that \(\alpha\) is true in model \(m\).
+Let \(M(\alpha)\) be the set of satisfying models and \(M(KB)\) the
+models satisfying every KB sentence. Identify a finite KB with the
+conjunction of its sentences.
+\[
+  \boxed{KB\models\alpha
+    \quad\Longleftrightarrow\quad M(KB)\subseteq M(\alpha)
+    \quad\Longleftrightarrow\quad KB\land\neg\alpha
+      \text{ is unsatisfiable}}
+\]
+\end{definition}
+
+A countermodel satisfies \(KB\land\neg\alpha\). An inconsistent KB
+has no models and entails every sentence. The implication
+\(KB\Rightarrow\alpha\) is a sentence and is valid exactly when \(KB\models\alpha\).
+
+\textbf{Validity, satisfiability, and equivalence.}
+\(\alpha\) is valid if true in all models (\(\alpha\equiv\mathrm{True}\)),
+satisfiable if true in at least one, and unsatisfiable if true in none
+(\(\alpha\equiv\mathrm{False}\)). Validity of \(\alpha\) is equivalent to
+unsatisfiability of \(\neg\alpha\).
+Logical equivalence \(\alpha\equiv\beta\) means \(M(\alpha)=M(\beta)\),
+or mutual entailment.
+
+% Lecture 6, slides 28--29.
+\textbf{Inference by enumeration.}
+For the \(n\) distinct atoms in \(KB\) and \(\alpha\), enumerate the
+\(2^n\) assignments. Return false on the first countermodel and true
+if none exists. Depth-first traversal uses \(O(n)\) auxiliary space
+for the assignments. Worst-case time is \(O(2^n L)\) for formulas of
+total length \(L\). Propositional entailment is co-NP-complete.
+
+\subsection{Proof rules and equivalences}
+
+% Lecture 6, slides 35--41 and 45. Exercise 4, problem 4.5.
+\textbf{Derivability.}
+\(KB\vdash\alpha\) means that the chosen procedure derives \(\alpha\).
+Soundness requires \(KB\vdash\alpha\) only if \(KB\models\alpha\).
+Completeness requires \(KB\vdash\alpha\) whenever \(KB\models\alpha\).
+A proof repeatedly applies rules to known sentences and adds their
+conclusions until it derives the query.
+\[
+  \underbrace{\frac{\alpha\Rightarrow\beta,\ \alpha}{\beta}}_{\text{Modus Ponens}}
+  \qquad
+  \underbrace{\frac{\alpha\land\beta}{\alpha}}_{\text{And-elimination}}
+\]
+
+% Lecture 6, slides 36--38. Exercise 4, problem 4.2.2.
+\textbf{Rewriting.} Equivalences can replace subformulas in either direction.
+Both \(\land\) and \(\lor\) are associative, commutative, and idempotent.
+\[
+  \begin{aligned}
+    \alpha\Rightarrow\beta
+      &\equiv \neg\alpha\lor\beta
+       \equiv \neg\beta\Rightarrow\neg\alpha
+      & \alpha\Leftrightarrow\beta
+      &\equiv(\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha)\\
+    \neg(\alpha\land\beta)&\equiv\neg\alpha\lor\neg\beta
+      &\neg(\alpha\lor\beta)&\equiv\neg\alpha\land\neg\beta\\
+    \alpha\lor(\beta\land\gamma)&\equiv(\alpha\lor\beta)\land(\alpha\lor\gamma)
+      &\alpha\land(\beta\lor\gamma)&\equiv(\alpha\land\beta)\lor(\alpha\land\gamma)\\
+    \neg\neg\alpha&\equiv\alpha
+      &\alpha\lor\neg\alpha&\equiv\mathrm{True},
+      \quad\alpha\land\neg\alpha\equiv\mathrm{False}
+  \end{aligned}
+\]
+
+\subsection{CNF and resolution}
+
+% Lecture 6, slides 44 and 46--47.
+A \textbf{literal} is an atom or its negation. A \textbf{clause} is a
+disjunction of literals, and \textbf{CNF} is a conjunction of clauses.
+To obtain equivalent CNF, eliminate \(\Leftrightarrow\) and
+\(\Rightarrow\), push negation to the atoms using De Morgan and
+double negation, then distribute \(\lor\) over \(\land\).
+Split the outer conjunction into clauses and treat each as a set of literals.
+
+% Lecture 6, slides 44--45.
+\textbf{Resolution.} If \(C\) contains \(\ell\) and \(D\) contains its
+complement \(\bar\ell\), infer the resolvent
+\[
+  \boxed{(C\setminus\{\ell\})\cup(D\setminus\{\bar\ell\})}.
+\]
+Unit resolution has a single-literal parent. Remove only one
+complementary pair per inference. The empty clause \(\Box\) is false,
+and duplicate literals in a resolvent are merged.
+
+% Lecture 6, slides 48--53. Exercise 4, problem 4.4.2.
+\textbf{Refutation algorithm.} Convert \(KB\land\neg\alpha\) to CNF.
+If the initial clauses contain \(\Box\), return true. Otherwise,
+resolve pairs over each complementary literal and add new resolvents.
+Return true on deriving \(\Box\). Return false when a full pass adds
+no clauses.
+
+% Lecture 6, slides 45, 48 and 53.
+\begin{theorem}[Ground resolution]
+A finite set of propositional clauses is unsatisfiable exactly when
+its resolution closure contains \(\Box\).
+\end{theorem}
+Resolution steps are sound. Exhaustive resolution refutation is
+complete. The closure consists of the initial clauses and all their
+iterated resolvents. It is finite over finitely many atoms, so the
+algorithm terminates.
+
+\subsection{Horn clauses and chaining}
+
+% Lecture 6, slides 59--60 and 81. Chaining here is scoped to the
+% positive-atom rules and atomic queries used in the lecture examples.
+A Horn clause has at most one positive literal. The chaining algorithms
+below use \textbf{definite Horn clauses} (exactly one positive literal),
+written as \(A_1\land\cdots\land A_k\Rightarrow B\) with atoms \(A_i\) and \(B\).
+When \(k=0\), \(B\) is a fact. In an AND--OR graph, all premises of a
+single rule must hold (AND), while one rule with the desired head suffices (OR).
+
+% Lecture 6, slides 61--68, 80--81.
+\textbf{Forward chaining (data-driven).}
+Queue the facts and count the unmet premises of each rule.
+Process each inferred atom once and decrement the counter of every
+rule that uses it. When a counter reaches zero, enqueue that rule's head.
+Succeed when the query is reached, or fail when the queue runs out.
+With rules indexed by premise, each premise occurrence is processed once.
+
+% Lecture 6, slides 69--81.
+\textbf{Backward chaining (goal-driven).}
+Begin with the query. A fact immediately proves a goal.
+Otherwise, try rules with that head and recursively prove every premise
+of one applicable rule. Skip a cyclic branch if its subgoal is already
+on the current goal stack, and keep trying alternatives. Reuse proven
+subgoals. A branch blocked by a cycle does not establish global failure.
+
+Both methods are sound and complete for atomic queries over finite
+definite Horn KBs. Forward chaining is linear in KB size with the
+counter implementation. Backward chaining can also achieve linear time
+with an implementation that avoids reprocessing rule premises and can
+visit only the rules relevant to the query.
