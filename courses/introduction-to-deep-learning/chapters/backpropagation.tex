@@ -22,6 +22,15 @@ walks in reverse order. Each consumer \(u=f(v)\) contributes
 \]
 The symbol \(\odot\) denotes elementwise multiplication.
 
+% Exercise 5 notebook, Section 1.2 and submission tests 1--4.
+% Exercise 6 notebook, activation functions (cache and elementwise product).
+\textbf{Activation caches.} For \(u=A(v)\), the output \(u\) suffices
+to recover the sigmoid derivative \(u(1-u)\) or the tanh derivative
+\(1-u^2\). For ReLU and Leaky ReLU, cache the input or its sign mask
+to select the slope. Apply the slope to each entry of the incoming
+gradient and preserve its shape. For example, a ReLU input \((-2,3)\)
+with \(\bar u=(4,5)\) gives \(\bar v=(0,5)\).
+
 % Lecture 4, slides 41--46. Exercise 4 solutions, classifier.py / solver.py,
 % pp. 1--3. Exercise 5 solutions, affine layer, p. 2.
 \subsection{Affine layer gradients}

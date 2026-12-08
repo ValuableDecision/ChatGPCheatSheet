@@ -102,6 +102,16 @@ Match the units to the objective. With a known upper speed bound
 \(v_{\max}\), straight-line distance divided by \(v_{\max}\) is a
 time bound. For price, use a lower bound on price per unit of distance.
 
+% Programming Exercise 1 (CommonRoad Search), slides 4--6 and exercise guide, Section 4.
+% Slides: https://drive.google.com/file/d/1PekyWpKJzSgfMHqIRlWZ5jx6InQsbmZU/view
+\textbf{Travel-time heuristic.} With a fixed step duration \(\Delta t\),
+an extension by \(\Delta k\) steps costs \(\Delta k\,\Delta t\) when
+minimizing travel time. For a spatial goal region, its minimum distance
+from the current position divided by a valid upper speed bound gives a
+lower bound on remaining time. Dividing by current speed can overestimate
+if the vehicle can accelerate. A weighted sum of heuristic terms needs
+its own admissibility argument.
+
 % Lecture 4, slide 38.
 \textbf{Pattern database.} Keep a subset of the problem features,
 solve the resulting abstract states optimally, and store their costs

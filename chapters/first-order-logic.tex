@@ -20,6 +20,11 @@ an \(n\)-ary predicate as a relation on \(D^n\).
 Equality tests whether two terms denote the same object.
 \end{definition}
 
+% Exercise 5 (First Order Logic), problems 5.1.1--5.1.2.
+Check the declared arity of every symbol. Functions produce terms,
+whereas predicates produce formulas. A formula with a free variable
+is well-formed but is not a sentence.
+
 \subsection{Quantifiers and scope}
 
 % Lecture 7, slides 17--22 and 25.
@@ -37,6 +42,16 @@ When restricting the domain to objects satisfying \(A\), use these patterns.
 \end{center}
 The universal statement is vacuously true when \(A\) has no instances.
 The existential statement requires one witness satisfying both predicates.
+
+% Exercise 5, problems 5.2.1--5.2.4.
+For a fixed finite domain \(D=\{d_1,\ldots,d_n\}\), evaluate a
+universal quantifier as a conjunction over domain elements and an
+existential quantifier as a disjunction:
+\[
+  \forall x\,P(x)\equiv\bigwedge_{i=1}^n P(d_i),
+  \qquad
+  \exists x\,P(x)\equiv\bigvee_{i=1}^n P(d_i).
+\]
 
 \textbf{Scope.} Parenthesize the scope of each quantifier. An occurrence
 of \(x\) is bound by the innermost enclosing quantifier over \(x\), and

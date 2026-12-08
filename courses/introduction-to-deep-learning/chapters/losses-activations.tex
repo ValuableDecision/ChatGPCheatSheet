@@ -1,0 +1,43 @@
+% Lecture 7: Loss Functions and Activations.
+% Slides: https://drive.google.com/file/d/1Jc-6vMKktbjMjOLu0lPhr8wUd_grc-zA/view
+\section{Lecture 7: Losses, activations, and initialization}
+
+% Lecture 7, slides 9--10, 14--15 and 19--28.
+\textbf{Loss choices.} An absolute regression loss grows linearly in
+the residual, while a squared loss penalizes large residuals quadratically.
+For a sample with true class \(y_i\) and scores \(s_1,\ldots,s_C\),
+\[
+  \boxed{L_i^{\mathrm{hinge}}
+    =\sum_{k\ne y_i}\max(0,s_k-s_{y_i}+1)}.
+\]
+Hinge loss is zero once the true-class score exceeds every competing
+score by at least one. Softmax cross-entropy still distinguishes the
+relative scores after this margin is reached.
+
+% Lecture 7, slides 50--52.
+\textbf{Smooth gates.}
+\[
+  \operatorname{GELU}(x)=x\Phi(x),\qquad
+  \operatorname{SiLU}(x)=x\sigma(x),
+\]
+where \(\Phi\) is the standard normal CDF and \(\sigma\) the logistic
+sigmoid. Both give a smooth transition around zero, unlike ReLU's
+hard gate.
+
+% Lecture 7, slides 56--74.
+\textbf{Weight initialization.} Random weights break symmetry between
+hidden units. For independent, zero-mean weights and inputs with common
+variances, the preactivation \(s=\sum_{j=1}^{n_{\mathrm{in}}}w_jx_j\)
+has variance \(n_{\mathrm{in}}\operatorname{Var}(w)\operatorname{Var}(x)\).
+Fan-in scaling therefore uses \(\operatorname{Var}(w)=1/n_{\mathrm{in}}\)
+to preserve preactivation variance under these assumptions.
+\[
+  \boxed{\operatorname{Var}(w)=
+  \begin{cases}
+    2/(n_{\mathrm{in}}+n_{\mathrm{out}}),&\text{Glorot/Xavier},\\
+    2/n_{\mathrm{in}},&\text{He/Kaiming for ReLU}.
+  \end{cases}}
+\]
+Here \(n_{\mathrm{in}}\) and \(n_{\mathrm{out}}\) are the layer widths.
+For symmetric preactivations, ReLU halves the second moment, motivating
+the factor of two in He initialization.

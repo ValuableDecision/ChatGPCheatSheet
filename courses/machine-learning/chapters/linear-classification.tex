@@ -58,6 +58,21 @@ term
 \boldsymbol\Sigma_1^{-1})\mathbf x\).
 The full score also contains a log-determinant term for each covariance.
 
+% Linear Classification exercise-session handout, Sections 2.1--2.2 and 4.1.
+\textbf{Quadratic discriminant analysis (QDA).}
+With positive-definite, class-specific full covariance matrices
+\(\boldsymbol\Sigma_c\), use the Gaussian log-joint score, up to
+a constant common to all classes:
+\[
+  s_c=-\tfrac12(\mathbf x-\boldsymbol\mu_c)^\top
+          \boldsymbol\Sigma_c^{-1}(\mathbf x-\boldsymbol\mu_c)
+      -\tfrac12\log\det\boldsymbol\Sigma_c+\log\pi_c.
+\]
+LDA constrains these covariances to be shared. Gaussian Naive Bayes
+constrains them to be diagonal, removing cross-feature terms from
+the quadratic score. LDA fits the joint model \(p(\mathbf x,c)\),
+while logistic regression fits \(p(c\mid\mathbf x)\) directly.
+
 % Linear Classification, slides 32--38. Exercise 5 solutions, problems 4 and 6.
 \textbf{Discriminative classification.}
 Logistic regression directly learns the conditional probability

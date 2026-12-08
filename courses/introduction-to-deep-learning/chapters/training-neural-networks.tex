@@ -47,6 +47,13 @@ folds. Grid search enumerates combinations and random search samples
 configurations within specified ranges. Start with a coarse search
 and refine around promising settings.
 
+% Bergstra and Bengio (2012), Random Search for Hyper-Parameter Optimization,
+% Section 2 and Figure 1 (I2DL supplementary reading).
+At the same trial budget, random search can explore more distinct values
+along the important coordinates. For example, a \(3\times3\) grid tests
+only three values of each hyperparameter, while nine independent draws
+from continuous ranges almost surely test nine distinct values of each.
+
 % Lecture 6, slides 27--34 and 50--67. Tutorial 6, slides 8 and 15.
 \subsection{Learning curves and debugging}
 \begin{center}

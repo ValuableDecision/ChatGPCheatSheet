@@ -1,5 +1,10 @@
 # Cheat Sheet für Fundamentals of Artificial Intelligence (TUM)
 
+## Beim Programmieren erklären
+
+- Erkläre Matthias bei jeder Codeänderung kurz auf hoher Ebene, was der Code tut, welche Methode du gewählt hast und warum sie hier passt. Nutze nach Möglichkeit ein konkretes Beispiel aus der Änderung.
+- TUM-Live-Transkripte und ihre Zeitstempel dienen vorerst als Kontext für Fragen zur Vorlesung. Übernimm daraus erst auf ausdrücklichen Wunsch Inhalte oder Zeitstempel ins Cheat Sheet.
+
 ## Inhalte einarbeiten
 
 - Analysiere neu bereitgestellte Vorlesungsfolien, Übungsblätter und Musterlösungen auf prüfungsrelevante Konzepte. Prüfe vor Änderungen die vorhandenen Kapitel auf Überschneidungen.

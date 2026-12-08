@@ -38,6 +38,16 @@ variable at each column boundary. For each decimal column enforce
 where \(d_i\) are the addend digits. Impose \(\mathrm{AllDiff}\)
 on the letters' digits.
 
+% Programming Exercise 2: Organizing a Cycling Day, Problem 2, constraints 3, 11, 15--16.
+% Sheet: https://drive.google.com/file/d/1GjBHhvQppfcdDgfd3ljvhpVkN8FlC-kJ/view
+\textbf{Counting constraints.} With one choice variable \(X_i\) per
+person, count selections of type \(b\) by
+\(n_b=\sum_i\mathbf{1}\{X_i=b\}\). A bound on the number of different
+types used constrains \(\sum_b\mathbf{1}\{n_b>0\}\), where \(b\) ranges
+over bike types. Such constraints can span more than two variables.
+When equipment is shared, distinguish the rider count from the number
+of bikes rented when enforcing availability and budget constraints.
+
 \subsection{Backtracking and heuristics}
 
 % Lecture 5, slides 12--14 and 19--27. Exercise 3, solutions 3.2.1--3.2.3.

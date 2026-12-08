@@ -17,6 +17,15 @@ Choose states that retain the information needed to determine actions,
 transitions, costs, and goal status. Paths to the same state can have
 different costs and parent pointers.
 
+% Programming Exercise 1 (CommonRoad Search), exercise guide, Sections 2.2--2.3 and 3.3.
+% Guide: https://drive.google.com/file/d/1kNIIyLqJ76KQAds7G4IRlt5tdpD2HgYJ/view
+\textbf{Motion planning with primitives.} A motion primitive is a short,
+drivable trajectory segment. Extend a path with a primitive whose initial
+speed and steering angle match the current state. Check the entire
+extension for collisions and road-boundary violations. Include the time
+step in the state when obstacles move. A goal may constrain position,
+speed, heading, and arrival time. A survival goal constrains time only.
+
 A \textbf{node} \(n\) records the state, parent, incoming action, and
 path cost \(g(n)\). The root has depth and cost zero. Expanding \(n\)
 generates a child \(n'\) per applicable action \(a\).

@@ -25,6 +25,8 @@ about the training algorithm or generalization.
 
 % Lecture 3, slide 21. Exercise 2 solutions, task 4. Exercise 5 solutions,
 % layer.py, pp. 1--2. Tutorial 6, slides 4--5.
+% Exercise 5 notebook (Sigmoid/ReLU): https://drive.google.com/file/d/1p6sBFIm0DarJOWM_CMcoXHD-sZJ3uytf/view
+% Exercise 6 notebook (Leaky ReLU/tanh): https://drive.google.com/file/d/1ldz05aWE9NpmCvKbeJFsoBI2cS_mUIF8/view
 \textbf{Common elementwise activations.}
 \[
 \begin{array}{l|l|l}
@@ -71,3 +73,14 @@ overflow. Softmax preserves their ranking. For \(\sum_j y_j=1\),
   \end{aligned}
 \]
 Average across samples if the loss uses a mean reduction.
+
+% Exercise 5 notebook, Cross-Entropy/Softmax Loss from Logits.
+% Exercise 6 notebook, Section 1.4 (Loss).
+\textbf{Stable cross-entropy from logits.} Feed the final affine layer's
+raw scores \(z\) to the combined loss. For true class \(c\) and
+\(m=\max_j z_j\), compute the per-sample loss as
+\[
+  \boxed{L=\log\sum_j e^{z_j-m}-(z_c-m)}.
+\]
+The shifted form keeps the exponentials bounded and avoids taking the
+logarithm of a probability that has rounded to zero.
