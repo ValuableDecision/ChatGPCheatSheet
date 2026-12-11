@@ -1,4 +1,4 @@
-# Cheat Sheet für Fundamentals of Artificial Intelligence (TUM)
+# Cheat Sheets für TUM-Kurse
 
 ## Beim Programmieren erklären
 
@@ -9,8 +9,8 @@
 
 - Analysiere neu bereitgestellte Vorlesungsfolien, Übungsblätter und Musterlösungen auf prüfungsrelevante Konzepte. Prüfe vor Änderungen die vorhandenen Kapitel auf Überschneidungen.
 - Der Materialstand ist vorläufig. Wenn der Nutzer später weitere Folien, Übungsblätter, Lösungen oder Prüfungshinweise bereitstellt oder auf neue Dateien im Kursordner hinweist, ordne sie der Veranstaltung und dem passenden Thema zu. Ergänze oder präzisiere auch bereits bearbeitete Kapitel anhand der neuen Quellen.
-- Ergänze das bestehende Cheat Sheet in der passenden Datei unter `chapters/`. Lege bei Bedarf eine Themendatei an und binde sie in `main.tex` mit `\input` ein. Halte die Kapiteltexte auf Englisch und übernimm die Notation der Lehrveranstaltung.
-- Halte die Veranstaltungen getrennt. Fundamentals of Artificial Intelligence liegt im Hauptverzeichnis. Weitere Kurse haben unter `courses/` ein eigenes `main.tex` und eigene Kapitel.
+- Ergänze das bestehende Cheat Sheet in der passenden Datei unter `courses/<kurs>/chapters/`. Verwende für neue Kapitel das jeweilige Präfix `foai-`, `ml-` oder `i2dl-` und binde sie mit `\input` in die jeweilige Datei `<präfix>-document.tex` ein. Halte die Kapiteltexte auf Englisch und übernimm die Notation der Lehrveranstaltung.
+- Halte die Veranstaltungen getrennt. Jeder Kurs hat im Hauptverzeichnis eine eigene Hauptdatei mit `\documentclass` und unter `courses/<kurs>/` eine Dokumentdatei sowie einen Ordner `chapters/`. Verwende für `\input` Pfade relativ zum Projekt-Hauptverzeichnis.
 - Erfasse Definitionen, wichtige Sätze, Formeln und Algorithmen mit ihren Voraussetzungen. Halte den Text kompakt und mathematisch präzise. Vermeide Wiederholungen und ändere bestehende Inhalte nur aus fachlichen oder strukturellen Gründen.
 - Gestalte die Cheat Sheets auch als Formelsammlung. Setze zentrale Gleichungen in eigene, gut lesbare Blöcke und hebe Schlüsselformeln gezielt hervor. Übernimm die Symbolik der jeweiligen Vorlesung und definiere Variablen und Voraussetzungen bei der Formel. Stelle mehrere Fälle oder Verfahren in einer Tabelle gegenüber, wenn das den Vergleich erleichtert.
 - Die Formelsammlung ergänzt die Lerninhalte. Bewahre Definitionen, Schlüsselkonzepte, Voraussetzungen, Algorithmen sowie kurze Erklärungen und Beispiele auch bei Layoutänderungen. Erkläre zentrale Formeln in Worten, wenn das ihre Anwendung verständlicher macht.
@@ -18,7 +18,7 @@
 - Vermerke die Herkunft direkt beim jeweiligen Eintrag in einem LaTeX-Kommentar. Nenne die Vorlesung oder das Übungsblatt und, soweit verfügbar, Foliennummer, Aufgabe oder Teilaufgabe. Weise auf eine verwendete Musterlösung hin.
 - Frage bei Unklarheiten oder Widersprüchen nach und lasse die betreffende Aussage bis zur Klärung offen. Erfinde keine Vorlesungsinhalte oder Quellen.
 - Extrahiere aus Übungen allgemeine Konzepte, Voraussetzungen und Methoden. Füge vollständige Musterlösungen nur auf ausdrücklichen Wunsch hinzu.
-- Kompiliere nach Änderungen `main.tex`, wenn ein LaTeX-Compiler verfügbar ist. Prüfe das Ergebnis auf Fehler und melde offene Punkte.
+- Kompiliere nach Änderungen die betroffenen Hauptdateien im Projekt-Hauptverzeichnis, wenn ein LaTeX-Compiler verfügbar ist. Prüfe das Ergebnis auf Fehler und melde offene Punkte.
 
 ## Git und ShareLaTeX
 

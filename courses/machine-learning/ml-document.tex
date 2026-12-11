@@ -1,6 +1,3 @@
-\ifdefined\coursepath\else
-  \documentclass[11pt]{article}
-\fi
 \usepackage[T1]{fontenc}
 \usepackage[a4paper,margin=18mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
@@ -20,19 +17,17 @@
 \author{}
 \date{}
 
-\providecommand{\coursepath}{}
-
 \begin{document}
 
 \maketitle
 
-\input{\coursepath chapters/introduction}
-\input{\coursepath chapters/nearest-neighbors}
-\input{\coursepath chapters/decision-trees}
-\input{\coursepath chapters/probabilistic-inference}
-\input{\coursepath chapters/linear-regression}
-\input{\coursepath chapters/linear-classification}
-\input{\coursepath chapters/optimization}
-\input{\coursepath chapters/deep-learning}
+\input{courses/machine-learning/chapters/ml-introduction}
+\input{courses/machine-learning/chapters/ml-nearest-neighbors}
+\input{courses/machine-learning/chapters/ml-decision-trees}
+\input{courses/machine-learning/chapters/ml-probabilistic-inference}
+\input{courses/machine-learning/chapters/ml-linear-regression}
+\input{courses/machine-learning/chapters/ml-linear-classification}
+\input{courses/machine-learning/chapters/ml-optimization}
+\input{courses/machine-learning/chapters/ml-deep-learning}
 
 \end{document}
