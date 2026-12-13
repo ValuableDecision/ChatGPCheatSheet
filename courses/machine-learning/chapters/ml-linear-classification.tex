@@ -1,104 +1,185 @@
 % TUM IN2064, Lecture 5: Linear Classification, WS 2026/27.
 % Slides: https://drive.google.com/file/d/1snbb4Pdb30AS8tN8nHrdBvEkUrDkn7Jg/view
 % Exercise 5 solutions: https://drive.google.com/file/d/1YS6w24K_h8DyLA1yMvrJpgyd5C7L4jwo/view
+\clearpage
 \section{Linear Classification}
-
-% Linear Classification, slides 4--15. Exercise 5 solutions, problem 7.
-\textbf{Linear decisions.}
-For binary labels \(y_i\in\{0,1\}\), use the score
-\(\mathbf w^\top\mathbf x+w_0\), predict 1 for a positive score,
-and count misclassifications with \(\sum_i I(\hat y_i\ne y_i)\).
-In the perceptron, absorb \(w_0\) by adding a constant feature and
-update \(\mathbf w\gets\mathbf w+(y_i-\hat y_i)\mathbf x_i\)
-on each mistake. Repeated passes make finitely many updates on a
-finite, strictly linearly separable dataset. A fixed nonlinear
-feature map can make a linear boundary possible in feature space.
-For multiple classes, one-vs-rest fits \(C\) classifiers and can
-produce conflicting decisions. One-vs-one fits \(C(C-1)/2\) classifiers
-and uses votes. A multiclass linear discriminant chooses the largest
-of \(C\) affine scores, yielding convex class regions.
-
-% Linear Classification, slides 16 and 18--26. Exercise 5 solutions, problems 1--3.
-\textbf{Generative classification.}
-Fit a prior \(\pi_c=p(y=c)\) and a class-conditional density \(p(\mathbf x\mid c)\).
-Under zero-one loss, predict the class with the highest posterior,
-or equivalently the highest score \(s_c=\log\pi_c+\log p(\mathbf x\mid c)\).
+\begingroup
+\newcommand{\lcx}{\mathbf x}
+\newcommand{\lcw}{\mathbf w}
+\newcommand{\lcm}{\boldsymbol\mu}
+\newcommand{\lcS}{\boldsymbol\Sigma}
+\subsection*{1 \quad From scores to decisions}
+Under zero-one loss $\sum_i I(\hat y_i\ne y_i)$, the Bayes rule chooses the largest
+posterior. For classification alone, any scores with the same ranking suffice.
 \[
-  p(y=c\mid\mathbf x)=\frac{e^{s_c}}{\sum_j e^{s_j}},
-  \qquad
-  p(y=1\mid\mathbf x)=\sigma(s_1-s_0)\quad(C=2).
+ \boxed{\hat y=\arg\max_c s_c(\lcx)}
+ \qquad
+ \hat y=1\ \Longleftrightarrow\ s_1(\lcx)-s_0(\lcx)>0
+ \quad\text{(ties go to 0).}
 \]
-Here \(\sigma(a)=(1+e^{-a})^{-1}\). The binary decision boundary
-solves \(s_1-s_0=0\).
+\begin{tabular}{@{}lll@{}}
+\hline
+Approach & What is fitted? & Decision score\\ \hline
+Perceptron & Separating hyperplane & $\lcw^\top\lcx+b$ (binary)\\
+Generative & $\pi_c$ and $p(\lcx\mid c)$ & $\log\pi_c+\log p(\lcx\mid c)$\\
+Logistic regression & $p(c\mid\lcx)$ directly & $\lcw_c^\top\lcx+b_c$\\ \hline
+\end{tabular}
 
-\textbf{Linear discriminant analysis (LDA).}
-Assume \(\mathbf x\mid c\sim\mathcal N(\boldsymbol\mu_c,\boldsymbol\Sigma)\)
-with a shared, invertible covariance. Dropping terms common to all
-classes gives the scores
+\subsubsection*{Binary geometry}
+For $a(\lcx)=\lcw^\top\lcx+b$ with $\lcw\ne0$, the normal is $\lcw$ and the bias
+sets the offset. The signed distance is positive on the class-1 side.
 \[
-  s_c'=\mathbf x^\top\boldsymbol\Sigma^{-1}\boldsymbol\mu_c
-      -\tfrac12\boldsymbol\mu_c^\top\boldsymbol\Sigma^{-1}\boldsymbol\mu_c
-      +\log\pi_c .
+ \Gamma=\{\lcx:a(\lcx)=0\},\qquad
+ d_{\rm signed}(\lcx,\Gamma)=\frac{a(\lcx)}{\|\lcw\|_2}.
 \]
-Estimate \(\pi_c\) by the class frequency, \(\boldsymbol\mu_c\) by the
-class mean, and \(\boldsymbol\Sigma\) by the pooled within-class scatter
-divided by the total sample count \(N\). Compute each residual relative
-to its own class mean. The shared quadratic term cancels between scores.
+Scaling $(\lcw,b)$ by $\alpha>0$ preserves the boundary and distances.
+It changes $\sigma(a)$ away from the boundary when $\alpha\ne1$.
 
-% Linear Classification, slides 27--30. Exercise 5 solutions, problem 8.
-\textbf{Naive Bayes.}
-Assume feature independence conditional on the class, so that
-\(p(\mathbf x\mid c)=\prod_j p(x_j\mid c)\).
-Choose appropriate univariate likelihoods for the feature types and
-sum their log likelihoods in \(s_c\).
-For Gaussian features this gives a diagonal covariance per class.
-When these covariances differ, the binary log-odds retain the quadratic
-term
-\(\tfrac12\mathbf x^\top(\boldsymbol\Sigma_0^{-1}-
-\boldsymbol\Sigma_1^{-1})\mathbf x\).
-The full score also contains a log-determinant term for each covariance.
-
-% Linear Classification exercise-session handout, Sections 2.1--2.2 and 4.1.
-\textbf{Quadratic discriminant analysis (QDA).}
-With positive-definite, class-specific full covariance matrices
-\(\boldsymbol\Sigma_c\), use the Gaussian log-joint score, up to
-a constant common to all classes:
+\subsubsection*{Perceptron update \hfill {\normalfont Ex. 4}}
+Use $y_i\in\{0,1\}$, $\tilde{\lcx}_i=(1,\lcx_i^\top)^\top$ and
+$\tilde{\lcw}=(b,\lcw^\top)^\top$. On a mistake, for fixed $\eta>0$,
 \[
-  s_c=-\tfrac12(\mathbf x-\boldsymbol\mu_c)^\top
-          \boldsymbol\Sigma_c^{-1}(\mathbf x-\boldsymbol\mu_c)
-      -\tfrac12\log\det\boldsymbol\Sigma_c+\log\pi_c.
+ \boxed{\tilde{\lcw}\gets\tilde{\lcw}
+ +\eta(y_i-\hat y_i)\tilde{\lcx}_i}.
 \]
-LDA constrains these covariances to be shared. Gaussian Naive Bayes
-constrains them to be diagonal, removing cross-feature terms from
-the quadratic score. LDA fits the joint model \(p(\mathbf x,c)\),
-while logistic regression fits \(p(c\mid\mathbf x)\) directly.
+A false negative adds the input, a false positive subtracts it.
+Repeated passes make finitely many updates on finite, strictly separable data.
+The separator need not be unique or maximize the margin.
 
-% Linear Classification, slides 32--38. Exercise 5 solutions, problems 4 and 6.
-\textbf{Discriminative classification.}
-Logistic regression directly learns the conditional probability
-\(p_i=\sigma(\mathbf w^\top\mathbf x_i)\), with the bias absorbed.
-For independent examples the negative log likelihood is binary
-cross-entropy:
-\[
-  \boxed{E(\mathbf w)=-\sum_i
-    \bigl[y_i\log p_i+(1-y_i)\log(1-p_i)\bigr]},
-  \qquad
-  \nabla E=\mathbf X^\top(\mathbf p-\mathbf y).
-\]
-The sigmoid derivative is \(\sigma(a)(1-\sigma(a))\).
-The loss is convex and is minimized numerically. On strictly
-separable data, scaling a separator can drive the unregularized
-loss toward zero without a finite minimizer. A positive L2 penalty
-on all parameters yields a finite solution.
+\subsubsection*{More than two classes}
+\begin{tabular}{@{}lll@{}}
+\hline
+Method & Models & How to decide\\ \hline
+One vs.\ rest & $C$ binary & Compare scores. Binary votes can conflict.\\
+One vs.\ one & $C(C-1)/2$ binary & Vote across pairs and resolve ties.\\
+Joint discriminant & $C$ affine scores & Choose the largest score.\\ \hline
+\end{tabular}
 
-% Linear Classification, slides 26 and 39--41. Exercise 5 solutions, problem 5.
-\textbf{Multiclass logistic regression.}
-Use logits \(z_{ic}=\mathbf w_c^\top\mathbf x_i\) and
-one-hot targets \(y_{ic}=I(y_i=c)\). Minimize the cross-entropy:
+For joint scores, class $c$ wins wherever every pairwise comparison holds:
 \[
-  p_{ic}=\frac{e^{z_{ic}}}{\sum_j e^{z_{ij}}},\qquad
-  \boxed{E(\mathbf W)=-\sum_i\sum_c y_{ic}\log p_{ic}.}
+ R_c=\bigcap_{j\ne c}\{\lcx:(\lcw_c-\lcw_j)^\top\lcx+b_c-b_j\ge0\}.
 \]
-Adding any common shift to a sample's logits leaves its probabilities
-unchanged, so subtract the maximum logit before exponentiating.
-With two classes, \(p_{i1}=\sigma(z_{i1}-z_{i0})\).
+Each region is convex as an intersection of half-spaces. A pairwise tie lies
+on the decision boundary only where both scores are maximal.
+
+\textbf{Basis functions (Ex. 7).} Replace $\lcx$ by $\phi(\lcx)$.
+For $\phi(\lcx)=x_1^2+x_2^2$, the threshold $\phi(\lcx)=r^2$ gives a circle
+in input space and a single cut in feature space.
+
+\clearpage
+\subsection*{2 \quad Generative classifiers \hfill {\normalfont Ex. 1--3, 8}}
+\textbf{Step 1. Fit the joint distribution.}
+Let $\pi_c=p(y=c)$ and $N_c$ count the samples in class $c$.
+For independent labelled data the log-likelihood separates as
+\[
+ \ell=\sum_c\left[N_c\log\pi_c+
+ \sum_{i:y_i=c}\log p(\lcx_i\mid c,\theta_c)\right],
+ \qquad \sum_c\pi_c=1.
+\]
+Maximizing over priors gives $\hat\pi_c=N_c/N$. Fit each class separately
+when its parameters are independent of the other classes' parameters.
+
+\textbf{Step 2. Compare log-joint scores.} Bayes' rule gives
+\[
+ s_c=\log\pi_c+\log p(\lcx\mid c),\qquad
+ p(c\mid\lcx)=\frac{\exp(s_c)}{\sum_j\exp(s_j)}.
+\]
+For two classes, solve $s_1-s_0=0$ for the boundary. Drop only terms
+common to both classes, even if a term is constant in $\lcx$.
+
+\subsubsection*{Which assumptions make the boundary linear?}
+For $\lcx\mid c\sim\mathcal N(\lcm_c,\lcS_c)$ with $\lcS_c\succ0$, start from
+the full Gaussian score up to a shared constant:
+\[
+ s_c=-\tfrac12(\lcx-\lcm_c)^\top\lcS_c^{-1}(\lcx-\lcm_c)
+ -\tfrac12\log\det\lcS_c+\log\pi_c .
+\]
+\begin{tabular}{@{}lll@{}}
+\hline
+Model & Covariance & Pairwise boundary in general\\ \hline
+QDA & Class-specific, full & Quadratic, including cross terms\\
+Gaussian Naive Bayes & Class-specific, diagonal & Quadratic, no cross terms\\
+LDA & Shared, full & Affine\\
+Spherical LDA & Shared $\sigma^2 I$, equal priors & Euclidean nearest mean\\ \hline
+\end{tabular}
+
+\textbf{LDA cancellation.} With $\lcS_c=\lcS$, both the log determinant and
+$-\tfrac12\lcx^\top\lcS^{-1}\lcx$ cancel in every score difference.
+\[
+ \boxed{s'_c=\underbrace{\lcm_c^\top\lcS^{-1}}_{\lcw_c^\top}\lcx
+ +\underbrace{\log\pi_c-\tfrac12\lcm_c^\top\lcS^{-1}\lcm_c}_{b_c}}
+\]
+With equal priors this selects the nearest mean in Mahalanobis distance.
+The ML estimates use residuals relative to each sample's own class mean:
+\[
+ \hat{\lcm}_c=\frac1{N_c}\sum_{i:y_i=c}\lcx_i,\qquad
+ \hat{\lcS}=\frac1N\sum_i
+ (\lcx_i-\hat{\lcm}_{y_i})(\lcx_i-\hat{\lcm}_{y_i})^\top.
+\]
+
+\textbf{Naive Bayes beyond Gaussians.} Conditional independence gives
+\[
+ p(\lcx\mid c)=\prod_d p(x_d\mid c),\qquad
+ s_c=\log\pi_c+\sum_d\log p(x_d\mid c).
+\]
+Choose each univariate distribution to match the feature type.
+For Gaussian features the quadratic term in $s_1-s_0$ is
+$\tfrac12\lcx^\top(\lcS_0^{-1}-\lcS_1^{-1})\lcx$.
+Diagonal matrices can still leave squared features.
+
+\clearpage
+\subsection*{3 \quad Logistic regression \hfill {\normalfont Ex. 4--6}}
+\textbf{Connection to LDA.} For two classes, the difference of log-joint
+scores equals the posterior log-odds. LDA derives affine log-odds from
+Gaussian assumptions. Logistic regression assumes affine log-odds directly.
+Absorb the bias into a constant feature and let $X$ have rows $\lcx_i^\top$.
+\[
+ \boxed{\log\frac{p_i}{1-p_i}=\lcw^\top\lcx_i=a_i}
+ \quad\Longleftrightarrow\quad
+ p_i=p(y_i=1\mid\lcx_i)=\sigma(a_i)=\frac1{1+e^{-a_i}} .
+\]
+Thus $p_i=1/2$ exactly at $a_i=0$. A threshold $t\in(0,1)$ moves the
+boundary to $a_i=\log(t/(1-t))$.
+
+\subsubsection*{Binary training: Bernoulli likelihood to cross-entropy}
+For independent observations with $y_i\in\{0,1\}$,
+\[
+ L=\prod_i p_i^{y_i}(1-p_i)^{1-y_i},\qquad
+ \boxed{E=-\log L=-\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)]}.
+\]
+Since $\sigma'(a)=\sigma(a)(1-\sigma(a))$, the chain rule simplifies:
+\[
+ \frac{\partial E_i}{\partial a_i}
+ =\left(-\frac{y_i}{p_i}+\frac{1-y_i}{1-p_i}\right)p_i(1-p_i)
+ =p_i-y_i .
+\]
+\[
+ \boxed{\nabla E=X^\top(\mathbf p-\mathbf y)},\qquad
+ \nabla^2 E=X^\top R X,\qquad R=\operatorname{diag}(p_i(1-p_i)).
+\]
+For any $v$, $v^\top X^\top R Xv=\sum_i p_i(1-p_i)(\lcx_i^\top v)^2\ge0$.
+Hence $E$ is convex. Use numerical optimization.
+
+\textbf{Strict separation.} For a strict separator $\lcw$, $E(\alpha\lcw)\to0$
+as $\alpha\to\infty$, yet every finite weight vector has positive loss.
+The perceptron can stop after zero mistakes while logistic regression still
+increases confidence. Adding $\lambda\|\lcw\|_2^2/2$ with $\lambda>0$ to
+the loss, including the bias in the penalty, gives a unique finite minimizer.
+
+\subsubsection*{Multiclass training: softmax and categorical cross-entropy}
+Let $z_{ic}=\lcw_c^\top\lcx_i$ and $y_{ic}=I(y_i=c)$.
+\[
+ p_{ic}=\frac{e^{z_{ic}}}{\sum_j e^{z_{ij}}},\qquad
+ E=-\sum_{i,c}y_{ic}\log p_{ic}=-\sum_i\log p_{i,y_i},\qquad
+ \nabla_{\lcw_c}E=\sum_i(p_{ic}-y_{ic})\lcx_i.
+\]
+\textbf{Two classes.} Divide numerator and denominator by $e^{z_1}$:
+\[
+ p_1=\frac{e^{z_1}}{e^{z_1}+e^{z_0}}
+ =\frac1{1+e^{-(z_1-z_0)}}=\sigma(z_1-z_0).
+\]
+\textbf{Numerical stability.} Adding the same scalar to every logit leaves
+softmax unchanged. Subtract $\max_j z_{ij}$ before exponentiating.
+For the predicted label alone, take $\arg\max_c z_{ic}$ directly.
+\endgroup
+\clearpage
